@@ -1,0 +1,61 @@
+# Layer state rules — L1/L2/L6 ported verbatim from mve/config.yaml (MVE 1.3).
+# L3, L4, L5 are placeholders for Phase 2A (no external data, no estimators yet).
+
+l1:
+  field: "credit_cycle_phase"
+  values: ["expansion", "late_cycle", "contraction"]
+  rules:
+    contraction:
+      nfci_min: 0.5
+      hy_spread_min: 6.0
+      yield_curve_max: -0.25
+      logic: "nfci >= nfci_min and (credit_stress >= hy_spread_min or yield_curve <= yield_curve_max)"
+    late_cycle:
+      nfci_min: 0.0
+      hy_spread_min: 4.5
+      yield_curve_max: 0.0
+      logic: "nfci >= nfci_min or credit_stress >= hy_spread_min or yield_curve <= yield_curve_max"
+    default: "expansion"
+
+l2:
+  field: "growth_phase"
+  values: ["expansion", "slowdown", "contraction"]
+  lookback_months: 3
+  rules:
+    contraction:
+      unemployment_min: 6.5
+      indprod_mom_max: -0.5
+      logic: "unemployment >= unemployment_min and unemployment_rising"
+    slowdown:
+      logic: "unemployment_rising or indprod_falling or cpi_yoy > 4.0"
+    default: "expansion"
+
+l6:
+  field: "market_structure"
+  values: ["uptrend", "range", "downtrend"]
+  sma_fast: 50
+  sma_slow: 200
+  range_band_pct: 0.02
+
+# Phase 2A placeholders — not active estimators
+l3:
+  status: "placeholder"
+  field: "psychology_phase"
+  values: ["placeholder"]
+  note: "No external data in Phase 2A. Activates in a later phase."
+
+l4:
+  status: "placeholder"
+  field: "fundamentals_phase"
+  values: ["placeholder"]
+  note: "No external data in Phase 2A. Activates in a later phase."
+
+l5:
+  status: "stub"
+  field: "quantitative_phase"
+  values: ["awaiting_upstream_layers"]
+  placeholder_state:
+    status: "awaiting_upstream_layers"
+    cross_layer_coherence: null
+    correlation_regime: null
+  note: "Per LAYER_DEFINITIONS.md v1.1 — stub only until upstream layers validated."

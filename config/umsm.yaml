@@ -1,0 +1,24 @@
+# UMSM Phase 2A — platform configuration
+# Layer rule thresholds live in config/layers.yaml (ported verbatim from MVE 1.3).
+
+meta:
+  version: "2.0.0-alpha"
+  phase: "2A"
+  backfill_start: "1986-01-01"
+
+paths:
+  sqlite_db: "data/umsm.sqlite"
+  config_dir: "config"
+
+fred:
+  api_key_env: "FRED_API_KEY"
+  base_url: "https://api.stlouisfed.org/fred/series/observations"
+
+yahoo:
+  ticker: "^GSPC"
+  release_lag_days: 1
+
+snapshot:
+  version: "v1"
+  hypothesis_id: "H-linear-v1"
+  l5_status_field: "stub"

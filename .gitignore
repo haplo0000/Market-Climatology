@@ -1,0 +1,13 @@
+# UMSM runtime data
+data/umsm.sqlite
+data/*.sqlite-journal
+
+# Environment
+.env
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/

@@ -1,0 +1,53 @@
+# Series catalog — Phase 2A ingest scope (L1, L2, L6 only).
+# is_price_series: true ONLY for L6-eligible series (DATA_SOURCES R1).
+
+series:
+  nfci:
+    fred_id: "NFCI"
+    primary_layer: "L1"
+    frequency: "weekly"
+    release_lag_days: 3
+    is_price_series: false
+  credit_stress:
+    fred_id: "BAA10Y"
+    primary_layer: "L1"
+    frequency: "daily"
+    release_lag_days: 1
+    is_price_series: false
+  yield_curve:
+    fred_id: "T10Y2Y"
+    primary_layer: "L1"
+    frequency: "daily"
+    release_lag_days: 1
+    is_price_series: false
+  fed_funds:
+    fred_id: "DFF"
+    primary_layer: "L1"
+    frequency: "daily"
+    release_lag_days: 1
+    is_price_series: false
+  cpi:
+    fred_id: "CPIAUCSL"
+    primary_layer: "L2"
+    frequency: "monthly"
+    release_lag_days: 20
+    is_price_series: false
+  unemployment:
+    fred_id: "UNRATE"
+    primary_layer: "L2"
+    frequency: "monthly"
+    release_lag_days: 20
+    is_price_series: false
+  indprod:
+    fred_id: "INDPRO"
+    primary_layer: "L2"
+    frequency: "monthly"
+    release_lag_days: 20
+    is_price_series: false
+  spx_close:
+    source: "yahoo"
+    yahoo_ticker: "^GSPC"
+    primary_layer: "L6"
+    frequency: "daily"
+    release_lag_days: 1
+    is_price_series: true

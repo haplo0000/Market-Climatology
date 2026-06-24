@@ -1,0 +1,160 @@
+# MVE configuration — rule thresholds frozen before backtest (MVE_CRITIQUE §7)
+# Primary gated edge: L1 → L2 only. Others exploratory.
+
+meta:
+  version: "1.3"
+  train_end: "2018-12-31"
+  holdout_start: "2019-01-01"
+  backfill_start: "1986-01-01"
+  primary_edge: "L1_L2"
+
+paths:
+  sqlite_db: "mve/data/mve.sqlite"
+  report: "mve/MVE_REPORT.md"
+  report_1_1: "mve/MVE_1_1_REPORT.md"
+  report_1_3: "mve/MVE_1_3_REPORT.md"
+
+fred:
+  api_key_env: "FRED_API_KEY"
+  base_url: "https://api.stlouisfed.org/fred/series/observations"
+  # observation_frequency: daily | monthly | quarterly
+  series:
+  # L1 Money & Credit
+    nfci:
+      id: "NFCI"
+      frequency: "weekly"
+      release_lag_days: 3
+    credit_stress:
+      id: "BAA10Y"
+      frequency: "daily"
+      release_lag_days: 1
+      note: "Moody's Baa minus 10Y Treasury; continuous daily history from 1986"
+    yield_curve:
+      id: "T10Y2Y"
+      frequency: "daily"
+      release_lag_days: 1
+    fed_funds:
+      id: "DFF"
+      frequency: "daily"
+      release_lag_days: 1
+  # L2 Macroeconomics
+    cpi:
+      id: "CPIAUCSL"
+      frequency: "monthly"
+      release_lag_days: 20
+    unemployment:
+      id: "UNRATE"
+      frequency: "monthly"
+      release_lag_days: 20
+    indprod:
+      id: "INDPRO"
+      frequency: "monthly"
+      release_lag_days: 20
+
+yahoo:
+  ticker: "^GSPC"
+  release_lag_days: 1
+
+# Rule thresholds — L1
+l1:
+  field: "credit_cycle_phase"
+  values: ["expansion", "late_cycle", "contraction"]
+  rules:
+    contraction:
+      nfci_min: 0.5
+      hy_spread_min: 6.0
+      yield_curve_max: -0.25
+      logic: "nfci >= nfci_min and (credit_stress >= hy_spread_min or yield_curve <= yield_curve_max)"
+    late_cycle:
+      nfci_min: 0.0
+      hy_spread_min: 4.5
+      yield_curve_max: 0.0
+      logic: "nfci >= nfci_min or credit_stress >= hy_spread_min or yield_curve <= yield_curve_max"
+    default: "expansion"
+
+# Rule thresholds — L2
+l2:
+  field: "growth_phase"
+  values: ["expansion", "slowdown", "contraction"]
+  lookback_months: 3
+  rules:
+    contraction:
+      unemployment_min: 6.5
+      indprod_mom_max: -0.5
+      logic: "unemployment >= unemployment_min and unemployment_rising"
+    slowdown:
+      logic: "unemployment_rising or indprod_falling or cpi_yoy > 4.0"
+    default: "expansion"
+
+# Rule thresholds — L6 (symptom layer; price only)
+l6:
+  field: "market_structure"
+  values: ["uptrend", "range", "downtrend"]
+  sma_fast: 50
+  sma_slow: 200
+  range_band_pct: 0.02
+
+# MVE 1.3 — quarter-end L1→L2 test (primary; thresholds unchanged)
+quarterly:
+  anchor: "quarter_end_last_trading_day"
+  forward_quarters: 2
+  l1_stress_triggers: ["late_cycle", "contraction"]
+  l2_target_states: ["slowdown", "contraction"]
+  edge_key: "L1_L2"
+
+# Legacy onset-based transitions (MVE 1.0–1.1 exploratory reporting only)
+transitions:
+  L1_L2:
+    label: "L1 → L2"
+    primary: true
+    source_layer: "L1"
+    source_field: "credit_cycle_phase"
+    source_triggers: ["late_cycle", "contraction"]
+    target_layer: "L2"
+    target_field: "growth_phase"
+    target_states: ["slowdown", "contraction"]
+    lag_min_days: 90
+    lag_max_days: 270
+  L1_L6:
+    label: "L1 → L6"
+    primary: false
+    source_layer: "L1"
+    source_field: "credit_cycle_phase"
+    source_triggers: ["contraction"]
+    target_layer: "L6"
+    target_field: "market_structure"
+    target_states: ["downtrend", "range"]
+    lag_min_days: 30
+    lag_max_days: 120
+  L2_L6:
+    label: "L2 → L6"
+    primary: false
+    source_layer: "L2"
+    source_field: "growth_phase"
+    source_triggers: ["contraction"]
+    target_layer: "L6"
+    target_field: "market_structure"
+    target_states: ["downtrend"]
+    lag_min_days: 30
+    lag_max_days: 180
+
+gates:
+  train_min_episodes_primary: 50
+  holdout_min_episodes_primary: 30
+  primary_hit_rate_min: 0.55
+  primary_binomial_p_max: 0.10
+  independence_mean_rho_max: 0.70
+  pair_rho_kill: 0.85
+  l6_incremental_lift_min: 0.03
+  redundancy_kill_mean_rho: 0.85
+
+# MVE 1.3 gates (quarter-end stress units; replaces 50/30 episode gates for 1.3 verdict)
+gates_1_3:
+  train_min_stress_quarters: 25
+  holdout_min_stress_quarters: 8
+  primary_hit_rate_min: 0.55
+  bootstrap_replicates: 10000
+  bootstrap_p_max: 0.05
+  independence_mean_rho_max: 0.70
+  pair_rho_kill: 0.85
+  logistic_cluster_p_max: 0.05
