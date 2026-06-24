@@ -24,6 +24,8 @@ CSV_SERIES = {
     "cpi": ("CPIAUCSL", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL", 20),
     "unemployment": ("UNRATE", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE", 20),
     "indprod": ("INDPRO", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO", 20),
+    "consumer_sentiment": ("UMCSENT", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT", 20),
+    "vix_context": ("VIXCLS", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS", 1),
 }
 
 

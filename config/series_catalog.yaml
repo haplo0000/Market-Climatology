@@ -51,3 +51,21 @@ series:
     frequency: "daily"
     release_lag_days: 1
     is_price_series: true
+  consumer_sentiment:
+    fred_id: "UMCSENT"
+    primary_layer: "L3"
+    layer_role: "primary"
+    frequency: "monthly"
+    release_lag_days: 20
+    is_price_series: false
+    series_name: "University of Michigan Consumer Sentiment"
+  vix_context:
+    fred_id: "VIXCLS"
+    primary_layer: "L3"
+    layer_role: "context"
+    frequency: "daily"
+    release_lag_days: 1
+    is_price_series: false
+    series_name: "CBOE Volatility Index (context only)"
+  # aaii_sentiment:  # Stage 2 — not ingested
+  # cot_spx_net_spec:  # Stage 2 — not ingested

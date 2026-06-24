@@ -17,7 +17,7 @@ from umsm.snapshot.regime import classify_regime
 LAYER_ACTIVE = {
     "L1": ("active", True),
     "L2": ("active", True),
-    "L3": ("placeholder", False),
+    "L3": ("active", True),
     "L4": ("placeholder", False),
     "L5": ("stub", False),
     "L6": ("active", True),

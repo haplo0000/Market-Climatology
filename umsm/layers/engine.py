@@ -117,7 +117,7 @@ def build_all_layer_states(conn: sqlite3.Connection) -> BuildResult:
                     float(state["confidence"]),
                     state.get("staleness_hours"),
                     None,
-                    ESTIMATOR_VERSION,
+                    state.get("estimator_version", ESTIMATOR_VERSION),
                 )
             )
 
@@ -131,7 +131,7 @@ def build_all_layer_states(conn: sqlite3.Connection) -> BuildResult:
         ).fetchall()
     }
     latest: dict[str, dict[str, Any]] = {}
-    for layer_code in ("L1", "L2", "L6"):
+    for layer_code in ("L1", "L2", "L3", "L6"):
         row = conn.execute(
             """
             SELECT as_of, state_data FROM layer_states
@@ -175,7 +175,7 @@ def format_build_summary(result: BuildResult) -> str:
         "=======================",
         f"Dates:        {result.dates_processed}",
         f"Rows:         {result.rows_written}",
-        f"Estimator:    {ESTIMATOR_VERSION}",
+        f"Estimators:   L1/L2/L6={ESTIMATOR_VERSION}; L3=v1-rules-l3-stage1",
         "",
         "Rows by layer:",
     ]
@@ -185,7 +185,7 @@ def format_build_summary(result: BuildResult) -> str:
 
     lines.append("")
     lines.append("Latest active layers:")
-    for layer_code in ("L1", "L2", "L6"):
+    for layer_code in ("L1", "L2", "L3", "L6"):
         st = result.latest.get(layer_code, {})
         if st:
             lines.append(
@@ -194,9 +194,9 @@ def format_build_summary(result: BuildResult) -> str:
                 f"conf={st.get('confidence')}"
             )
     lines.append("")
-    lines.append("Stubs:")
-    for layer_code in ("L3", "L4", "L5"):
+    lines.append("Stub / placeholder:")
+    for layer_code in ("L4", "L5"):
         count = result.counts_by_layer.get(layer_code, 0)
-        status = "placeholder" if layer_code in ("L3", "L4") else "stub"
+        status = "placeholder" if layer_code == "L4" else "stub"
         lines.append(f"  {layer_code}  {status} ({count} rows)")
     return "\n".join(lines)

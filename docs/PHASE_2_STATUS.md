@@ -1,6 +1,10 @@
 # Phase 2A Status
 
-**Last updated:** Step F complete — **Phase 2A COMPLETE**
+**Last updated:** Phase 2A complete; Phase 2B Stage 1 (Step G) complete
+
+## Phase 2B
+
+See `docs/PHASE_2B_STATUS.md` — L3 Stage 1 active (UMCSENT primary, VIXCLS context-only).
 
 ## Checklist
 

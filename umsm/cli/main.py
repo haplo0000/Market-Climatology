@@ -26,7 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     layers = sub.add_parser("layers", help="Layer state management")
     layers_sub = layers.add_subparsers(dest="layers_command", required=True)
-    layers_sub.add_parser("build", help="Compute L1/L2/L6 + stub L3/L4/L5 states")
+    layers_sub.add_parser("build", help="Compute layer states (L1/L2/L3/L6 active; L4/L5 stub)")
 
     snap = sub.add_parser("snapshot", help="SystemSnapshot management (Step E)")
     snap_sub = snap.add_subparsers(dest="snapshot_command", required=True)

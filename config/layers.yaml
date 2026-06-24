@@ -37,12 +37,33 @@ l6:
   sma_slow: 200
   range_band_pct: 0.02
 
-# Phase 2A placeholders — not active estimators
+# Phase 2B Stage 1 — L3 active (UMCSENT primary; VIXCLS context-only).
 l3:
-  status: "placeholder"
+  status: "active"
   field: "psychology_phase"
-  values: ["placeholder"]
-  note: "No external data in Phase 2A. Activates in a later phase."
+  values: ["fear", "caution", "neutral", "optimism", "euphoria"]
+  lookback_months: 3
+  primary_series: ["consumer_sentiment"]
+  context_series: ["vix_context"]
+  rules:
+    fear:
+      umcsent_max: 65.0
+      umcsent_delta_3m_max: -10.0
+      logic: "umcsent <= umcsent_max OR umcsent_delta_3m <= delta_max"
+    euphoria:
+      umcsent_min: 100.0
+      umcsent_delta_3m_min: 5.0
+      logic: "umcsent >= umcsent_min AND umcsent_delta_3m >= delta_min"
+    optimism:
+      umcsent_min: 88.0
+      logic: "umcsent >= umcsent_min"
+    caution:
+      umcsent_max: 78.0
+      umcsent_delta_3m_max: -3.0
+      logic: "umcsent <= umcsent_max OR umcsent_delta_3m <= delta_max"
+    default: "neutral"
+  context:
+    vix_phase_driving: false
 
 l4:
   status: "placeholder"

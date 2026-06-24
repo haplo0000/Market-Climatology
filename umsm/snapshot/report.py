@@ -69,6 +69,13 @@ def format_detail_report(snapshot: dict[str, Any]) -> str:
         if inputs:
             parts = ", ".join(f"{k}={v}" for k, v in inputs.items() if v is not None)
             lines.append(f"    {layer['layer_code']}: {parts or '(none)'}")
+        ctx = layer.get("state_data", {}).get("context") or {}
+        if layer["layer_code"] == "L3" and "vix_context" in ctx:
+            vix = ctx["vix_context"]
+            lines.append(
+                f"    L3 context: vix_context={vix.get('value')} "
+                f"used_for_phase={vix.get('used_for_phase')}"
+            )
 
     edges = ig.get("edges") or []
     lines.append("")
@@ -88,14 +95,14 @@ def format_detail_report(snapshot: dict[str, Any]) -> str:
     lines.append("  Metadata:")
     lines.append(f"    created_at:   {snapshot.get('created_at', 'n/a')}")
     lines.append(f"    active:       {', '.join(active) or 'n/a'}")
-    lines.append(f"    stub/place:   {', '.join(stub) or 'L3,L4,L5'}")
+    lines.append(f"    stub/place:   {', '.join(stub) or 'L4,L5'}")
     lines.append(f"    dissent:      {len(snapshot.get('dissent_map') or [])} entries")
 
     return "\n".join(lines)
 
 
 def _layer_phase_counts(snapshots: list[dict[str, Any]]) -> dict[str, Counter]:
-    counts: dict[str, Counter] = {code: Counter() for code in ("L1", "L2", "L6")}
+    counts: dict[str, Counter] = {code: Counter() for code in ("L1", "L2", "L3", "L6")}
     for snap in snapshots:
         for layer in snap["layer_states"]:
             code = layer["layer_code"]
@@ -127,7 +134,7 @@ def format_range_report(start: str, end: str, snapshots: list[dict[str, Any]]) -
 
     lines.append("")
     lines.append("Layer phase counts (active layers only):")
-    for layer_code in ("L1", "L2", "L6"):
+    for layer_code in ("L1", "L2", "L3", "L6"):
         lines.append(f"  {layer_code}:")
         for phase, count in phase_counts[layer_code].most_common():
             lines.append(f"    {phase:16} {count}")
@@ -135,11 +142,11 @@ def format_range_report(start: str, end: str, snapshots: list[dict[str, Any]]) -
     stub_phases = Counter()
     for snap in snapshots:
         for layer in snap["layer_states"]:
-            if not layer.get("active"):
+            if layer["layer_code"] in ("L4", "L5") and not layer.get("active"):
                 stub_phases[layer["layer_code"]] += 1
     lines.append("")
     lines.append("Stub/placeholder rows (all dates in range):")
-    for code in ("L3", "L4", "L5"):
+    for code in ("L4", "L5"):
         lines.append(f"  {code}: {stub_phases.get(code, 0)} snapshot entries")
 
     return "\n".join(lines)
@@ -270,8 +277,19 @@ def run_health_checks(conn: sqlite3.Connection) -> HealthReport:
     latest_snap = fetch_snapshot(conn)
     if latest_snap:
         for layer in latest_snap["layer_states"]:
-            if not layer.get("active"):
+            if layer["layer_code"] in ("L4", "L5") and not layer.get("active"):
                 report.stub_summary[layer["layer_code"]] = 1
+        l3 = next(
+            (l for l in latest_snap["layer_states"] if l["layer_code"] == "L3"),
+            None,
+        )
+        if l3 and not l3.get("active"):
+            report.warnings.append("L3 is not active in latest snapshot")
+        elif l3:
+            ctx = (l3.get("state_data") or {}).get("context", {}).get("vix_context", {})
+            if ctx.get("used_for_phase"):
+                report.ok = False
+                report.issues.append("L3 VIX context incorrectly marked as phase-driving")
 
     # Regime distribution (all snapshots)
     rows = conn.execute(
@@ -338,12 +356,14 @@ def format_health_report(report: HealthReport) -> str:
             lines.append(f"    ... and {len(report.stale_series) - 10} more")
 
     lines.append("")
+    lines.append("L3 Stage 1: active (UMCSENT primary; VIXCLS context-only)")
+    lines.append("")
     lines.append("Stub layer summary (latest snapshot):")
     if report.stub_summary:
-        for code in ("L3", "L4", "L5"):
+        for code in ("L4", "L5"):
             if code in report.stub_summary:
-                label = "placeholder" if code in ("L3", "L4") else "stub"
-                lines.append(f"  {code}: {label} (expected, Phase 2A)")
+                label = "placeholder" if code == "L4" else "stub"
+                lines.append(f"  {code}: {label} (expected, Phase 2A/2B)")
     else:
         lines.append("  (no snapshot available)")
 

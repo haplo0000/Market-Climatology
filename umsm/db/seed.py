@@ -19,6 +19,8 @@ def _series_row(series_id: str, spec: dict) -> tuple:
             f"series {series_id}: is_price_series requires primary_layer L6"
         )
 
+    layer_role = spec.get("layer_role", "primary")
+
     if spec.get("fred_id"):
         source_id = "fred"
         fred_id = spec["fred_id"]
@@ -42,6 +44,7 @@ def _series_row(series_id: str, spec: dict) -> tuple:
         int(spec.get("release_lag_days", 1)),
         is_price,
         1,
+        layer_role,
     )
 
 
@@ -55,8 +58,8 @@ def seed_series_catalog(conn: sqlite3.Connection) -> int:
         INSERT INTO series_catalog (
             series_id, source_id, fred_id, yahoo_ticker,
             primary_layer_id, primary_layer_code, series_name,
-            frequency, release_lag_days, is_price_series, active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            frequency, release_lag_days, is_price_series, active, layer_role
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(series_id) DO UPDATE SET
             source_id = excluded.source_id,
             fred_id = excluded.fred_id,
@@ -67,7 +70,8 @@ def seed_series_catalog(conn: sqlite3.Connection) -> int:
             frequency = excluded.frequency,
             release_lag_days = excluded.release_lag_days,
             is_price_series = excluded.is_price_series,
-            active = excluded.active
+            active = excluded.active,
+            layer_role = excluded.layer_role
         """,
         rows,
     )
