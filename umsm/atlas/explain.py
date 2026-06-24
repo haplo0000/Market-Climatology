@@ -21,6 +21,7 @@ from umsm.atlas.core import (
     similarity_score,
 )
 from umsm.atlas.rarity import StateFrequencyIndex, format_rarity_section
+from umsm.atlas.timeline import build_timeline_report, format_timeline_section
 from umsm.config import db_path
 from umsm.db.connection import connect
 from umsm.snapshot.composer import fetch_snapshot
@@ -259,7 +260,7 @@ def format_explain_results(
     rarity_section: list[str] | None = None,
 ) -> str:
     lines = [
-        "UMSM Market State Atlas (A1/A2) - analog match explanation",
+        "UMSM Market State Atlas (A1/A2/A3) - analog match explanation",
         "Retrospective state comparison only. Not a forecast. Not trading advice.",
         "",
         f"Query date:  {query.snapshot_date}",
@@ -298,8 +299,13 @@ def run_atlas_explain(snapshot_date: str | None = None) -> str:
         corpus = load_all_fingerprints(conn)
         index = StateFrequencyIndex.build(corpus)
         rarity = format_rarity_section(index.report_for(query))
+        timeline = format_timeline_section(build_timeline_report(query, index, corpus))
         matches = find_nearest(query, corpus, k=TOP_K, exclude_date=query.snapshot_date)
         explanations = explain_nearest_matches(query, matches)
-        return format_explain_results(query, explanations, rarity_section=rarity)
+        return format_explain_results(
+            query,
+            explanations,
+            rarity_section=rarity + timeline,
+        )
     finally:
         conn.close()

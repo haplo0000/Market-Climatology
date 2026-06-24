@@ -215,6 +215,7 @@ def format_rarity_report(report: StateRarityReport) -> str:
     for dim in (report.regime, report.phase_tuple, report.l5_phase, report.dissent_signature):
         lines.extend(_format_dimension(dim))
         lines.append("")
+    lines.append(f"Hint: umsm atlas timeline-date {fp.snapshot_date}")
     return "\n".join(lines).rstrip()
 
 

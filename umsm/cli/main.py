@@ -65,6 +65,12 @@ def build_parser() -> argparse.ArgumentParser:
     atlas_sub.add_parser("rarity", help="State frequency and rarity for latest snapshot")
     atlas_rarity = atlas_sub.add_parser("rarity-date", help="State frequency and rarity for a date")
     atlas_rarity.add_argument("snapshot_date", help="YYYY-MM-DD")
+    atlas_sub.add_parser("timeline", help="State timeline for latest snapshot")
+    atlas_timeline = atlas_sub.add_parser("timeline-date", help="State timeline for a date")
+    atlas_timeline.add_argument("snapshot_date", help="YYYY-MM-DD")
+    atlas_sub.add_parser("narrative", help="Human-readable market-state narrative for latest snapshot")
+    atlas_narrative = atlas_sub.add_parser("narrative-date", help="Market-state narrative for a date")
+    atlas_narrative.add_argument("snapshot_date", help="YYYY-MM-DD")
 
     return parser
 
@@ -193,6 +199,22 @@ def main(argv: list[str] | None = None) -> int:
             from umsm.cli.atlas import run_atlas_rarity_command
 
             return run_atlas_rarity_command(args.snapshot_date)
+        if args.atlas_command == "timeline":
+            from umsm.cli.atlas import run_atlas_timeline_command
+
+            return run_atlas_timeline_command()
+        if args.atlas_command == "timeline-date":
+            from umsm.cli.atlas import run_atlas_timeline_command
+
+            return run_atlas_timeline_command(args.snapshot_date)
+        if args.atlas_command == "narrative":
+            from umsm.cli.atlas import run_atlas_narrative_command
+
+            return run_atlas_narrative_command()
+        if args.atlas_command == "narrative-date":
+            from umsm.cli.atlas import run_atlas_narrative_command
+
+            return run_atlas_narrative_command(args.snapshot_date)
         print(f"Unknown atlas subcommand: {args.atlas_command}")
         return 1
 
