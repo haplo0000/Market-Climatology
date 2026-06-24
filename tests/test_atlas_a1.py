@@ -65,8 +65,9 @@ def test_false_analog_warning():
 def test_format_explain_includes_sections():
     query = _fp("q")
     analog = _fp("a")
-    text = format_explain_results(query, [explain_analog(query, analog)])
+    text = format_explain_results(query, [explain_analog(query, analog)], rarity_section=["rarity block", ""])
     assert "Similarity contribution breakdown" in text
+    assert "rarity block" in text
     assert "Match / mismatch" in text
     assert "Dissent comparison" in text
     assert "Coherence comparison" in text

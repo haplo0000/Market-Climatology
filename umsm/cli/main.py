@@ -62,6 +62,9 @@ def build_parser() -> argparse.ArgumentParser:
     atlas_sub.add_parser("explain-nearest", help="Explain top-10 analog matches for latest snapshot")
     atlas_explain = atlas_sub.add_parser("explain-date", help="Explain top-10 analog matches for a date")
     atlas_explain.add_argument("snapshot_date", help="YYYY-MM-DD")
+    atlas_sub.add_parser("rarity", help="State frequency and rarity for latest snapshot")
+    atlas_rarity = atlas_sub.add_parser("rarity-date", help="State frequency and rarity for a date")
+    atlas_rarity.add_argument("snapshot_date", help="YYYY-MM-DD")
 
     return parser
 
@@ -182,6 +185,14 @@ def main(argv: list[str] | None = None) -> int:
             from umsm.cli.atlas import run_atlas_explain_command
 
             return run_atlas_explain_command(args.snapshot_date)
+        if args.atlas_command == "rarity":
+            from umsm.cli.atlas import run_atlas_rarity_command
+
+            return run_atlas_rarity_command()
+        if args.atlas_command == "rarity-date":
+            from umsm.cli.atlas import run_atlas_rarity_command
+
+            return run_atlas_rarity_command(args.snapshot_date)
         print(f"Unknown atlas subcommand: {args.atlas_command}")
         return 1
 

@@ -20,6 +20,7 @@ from umsm.atlas.core import (
     load_all_fingerprints,
     similarity_score,
 )
+from umsm.atlas.rarity import StateFrequencyIndex, format_rarity_section
 from umsm.config import db_path
 from umsm.db.connection import connect
 from umsm.snapshot.composer import fetch_snapshot
@@ -254,18 +255,24 @@ def _format_single_explanation(rank: int, query: AtlasFingerprint, exp: AnalogEx
 def format_explain_results(
     query: AtlasFingerprint,
     explanations: list[AnalogExplanation],
+    *,
+    rarity_section: list[str] | None = None,
 ) -> str:
     lines = [
-        "UMSM Market State Atlas (A1) - analog match explanation",
+        "UMSM Market State Atlas (A1/A2) - analog match explanation",
         "Retrospective state comparison only. Not a forecast. Not trading advice.",
         "",
         f"Query date:  {query.snapshot_date}",
         f"Query state: {query.regime} | {query.phase_tuple_label()}",
         f"             L5={query.l5_phase or 'n/a'} | dissent={query.dissent_summary()}",
         "",
+    ]
+    if rarity_section:
+        lines.extend(rarity_section)
+    lines.extend([
         f"Explaining top {len(explanations)} analog(s):",
         "",
-    ]
+    ])
     for rank, exp in enumerate(explanations, start=1):
         lines.extend(_format_single_explanation(rank, query, exp))
     return "\n".join(lines).rstrip()
@@ -289,8 +296,10 @@ def run_atlas_explain(snapshot_date: str | None = None) -> str:
 
         query = fingerprint_from_snapshot(snapshot)
         corpus = load_all_fingerprints(conn)
+        index = StateFrequencyIndex.build(corpus)
+        rarity = format_rarity_section(index.report_for(query))
         matches = find_nearest(query, corpus, k=TOP_K, exclude_date=query.snapshot_date)
         explanations = explain_nearest_matches(query, matches)
-        return format_explain_results(query, explanations)
+        return format_explain_results(query, explanations, rarity_section=rarity)
     finally:
         conn.close()
