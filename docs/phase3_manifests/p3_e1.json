@@ -1,0 +1,27 @@
+{
+  "experiment_id": "P3-E1",
+  "target": "L2_deterioration",
+  "target_definition": "ordinal(L2_{t+H}) > ordinal(L2_t); expansion=0, slowdown=1, contraction=2",
+  "secondary_target": "L2_enter_contraction",
+  "horizon_primary_months": 3,
+  "horizon_secondary_months": 6,
+  "embargo_months": 3,
+  "min_train_months": 60,
+  "sample": "month_end",
+  "data_end_exclusive": "2026-01-01",
+  "test_years": [1996, 2001, 2006, 2011, 2016],
+  "models": {
+    "persistence": "P(deterioration)=0",
+    "base_rate": "P=mean(y_train)",
+    "l2_only": "logistic: L2 one-hot + confidence + ordinal + changed prior 3m",
+    "l1_only": "logistic: L1 one-hot + confidence + staleness/1000 + late_cycle"
+  },
+  "logistic_l2_penalty": 0.5,
+  "gate": {
+    "beats_persistence_min_folds": 3,
+    "beats_l2_only_min_folds": 3,
+    "n_folds": 5,
+    "primary_horizon_months": 3
+  },
+  "frozen_at": "P3-E1 implementation"
+}

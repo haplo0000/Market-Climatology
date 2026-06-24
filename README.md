@@ -1,31 +1,26 @@
 # Unified Market System Model (UMSM)
 
-**Version:** 1.1 (P0 revisions applied)  
-**Status:** Phase 1 complete — ready for Phase 2 planning
+**Status:** Stabilization Phase — market-state intelligence (forecasting **paused**)  
+**Mission lock:** `docs/UMSM_MISSION_LOCK.md`  
+**User guide:** `docs/USER_GUIDE.md`
 
 ---
 
 ## What This Is
 
-UMSM is a **research platform** for modeling financial markets as a **complex system of interacting subsystems**. The model is the asset.
+UMSM is a **market-state intelligence** platform: daily **SystemSnapshot** of six subsystem views (money/credit, macro, psychology, activity, cross-layer structure, price), plus regime, staleness, and dissent.
 
-**Primary artifact:** the daily **SystemSnapshot** — all layer states, interaction graph, regime, staleness, and dissent. Inspect via `umsm snapshot`.
+**Primary workflow:**
 
-**Derived outputs:** probabilistic forecasts (price, credit, recession risk, etc.), scores, and eventual trade ideas — downstream, not primary.
+```powershell
+python -m umsm report latest
+python -m umsm report explain
+python -m umsm report health
+```
 
-This is explicitly **not**:
+**Paused (per mission lock):** forecast composer, skill experiments, learning loops, trading.
 
-- A trading bot
-- A market scanner
-- A signal generator
-- A backtest engine (in Phase 1)
-
-It **is**:
-
-- A structured framework for connecting disciplines that usually operate in silos
-- A hypothesis-testing environment for cross-layer causality and interaction
-- A recursive learning system that improves attribution, not just accuracy
-- A foundation for determining whether a unified market-system model can produce a **measurable, explainable edge**
+This is explicitly **not** a trading bot or signal generator. It **is** a structured system for describing market conditions with honest uncertainty.
 
 ---
 

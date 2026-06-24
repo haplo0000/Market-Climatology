@@ -9,7 +9,7 @@ import sys
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="umsm",
-        description="Unified Market System Model — snapshot platform (Phase 2A)",
+        description="Unified Market System Model — market-state intelligence (Stabilization)",
     )
     sub = parser.add_subparsers(dest="command")
 
@@ -44,6 +44,24 @@ def build_parser() -> argparse.ArgumentParser:
     report_range.add_argument("start_date", help="YYYY-MM-DD start")
     report_range.add_argument("end_date", help="YYYY-MM-DD end")
     report_sub.add_parser("health", help="Platform health and integrity checks")
+    report_sub.add_parser("explain", help="Plain-language explainability for latest snapshot")
+    report_explain = report_sub.add_parser("explain-date", help="Explainability for a date")
+    report_explain.add_argument("snapshot_date", help="YYYY-MM-DD")
+    report_sub.add_parser("staleness", help="Staleness dashboard for latest snapshot")
+    report_stale = report_sub.add_parser("staleness-date", help="Staleness dashboard for a date")
+    report_stale.add_argument("snapshot_date", help="YYYY-MM-DD")
+    report_ep = report_sub.add_parser("episode", help="Episode report (E1–E8 or YYYY-MM-DD)")
+    report_ep.add_argument("episode_key", help="Episode id or anchor date")
+    report_sub.add_parser("episodes", help="List pre-registered stress episodes")
+
+    atlas = sub.add_parser("atlas", help="Market State Atlas — retrospective analog search")
+    atlas_sub = atlas.add_subparsers(dest="atlas_command", required=True)
+    atlas_sub.add_parser("nearest", help="Top-10 analogs for latest snapshot")
+    atlas_nearest = atlas_sub.add_parser("nearest-date", help="Top-10 analogs for a date")
+    atlas_nearest.add_argument("snapshot_date", help="YYYY-MM-DD")
+    atlas_sub.add_parser("explain-nearest", help="Explain top-10 analog matches for latest snapshot")
+    atlas_explain = atlas_sub.add_parser("explain-date", help="Explain top-10 analog matches for a date")
+    atlas_explain.add_argument("snapshot_date", help="YYYY-MM-DD")
 
     return parser
 
@@ -58,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
 
         print(format_status())
         print()
-        print("Hint: use `umsm status`, `umsm snapshot latest`, or `umsm report latest`.")
+        print("Hint: use `umsm report latest`, `umsm report explain`, or `umsm report health`.")
         return 0
 
     if args.command == "status":
@@ -120,7 +138,51 @@ def main(argv: list[str] | None = None) -> int:
             from umsm.cli.report import run_report_health_command
 
             return run_report_health_command()
+        if args.report_command == "explain":
+            from umsm.cli.report import run_report_explain_command
+
+            return run_report_explain_command()
+        if args.report_command == "explain-date":
+            from umsm.cli.report import run_report_explain_command
+
+            return run_report_explain_command(args.snapshot_date)
+        if args.report_command == "staleness":
+            from umsm.cli.report import run_report_staleness_command
+
+            return run_report_staleness_command()
+        if args.report_command == "staleness-date":
+            from umsm.cli.report import run_report_staleness_command
+
+            return run_report_staleness_command(args.snapshot_date)
+        if args.report_command == "episode":
+            from umsm.cli.report import run_report_episode_command
+
+            return run_report_episode_command(args.episode_key)
+        if args.report_command == "episodes":
+            from umsm.cli.report import run_report_episodes_list_command
+
+            return run_report_episodes_list_command()
         print(f"Unknown report subcommand: {args.report_command}")
+        return 1
+
+    if args.command == "atlas":
+        if args.atlas_command == "nearest":
+            from umsm.cli.atlas import run_atlas_nearest_command
+
+            return run_atlas_nearest_command()
+        if args.atlas_command == "nearest-date":
+            from umsm.cli.atlas import run_atlas_nearest_command
+
+            return run_atlas_nearest_command(args.snapshot_date)
+        if args.atlas_command == "explain-nearest":
+            from umsm.cli.atlas import run_atlas_explain_command
+
+            return run_atlas_explain_command()
+        if args.atlas_command == "explain-date":
+            from umsm.cli.atlas import run_atlas_explain_command
+
+            return run_atlas_explain_command(args.snapshot_date)
+        print(f"Unknown atlas subcommand: {args.atlas_command}")
         return 1
 
     parser.print_help()

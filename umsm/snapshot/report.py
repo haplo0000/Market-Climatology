@@ -12,6 +12,13 @@ from typing import Any
 from umsm.config import db_path
 from umsm.db.connection import connect, table_exists
 from umsm.snapshot.composer import fetch_snapshot, format_snapshot_summary
+from umsm.snapshot.episodes import list_episodes, resolve_episode
+from umsm.snapshot.staleness import (
+    format_staleness_line,
+    staleness_band,
+    staleness_caveat,
+    staleness_label,
+)
 
 
 @dataclass
@@ -53,13 +60,13 @@ def format_detail_report(snapshot: dict[str, Any]) -> str:
 
     ig = snapshot.get("interaction_graph") or {}
     sm = snapshot.get("staleness_map") or {}
-    lines.append("  Staleness:")
+    lines.append("  Staleness (policy bands — see docs/STALENESS_POLICY.md):")
     for layer_code in ("L1", "L2", "L3", "L4", "L5", "L6"):
         info = sm.get(layer_code, {})
-        hours = info.get("hours")
-        flag = info.get("flag", "n/a")
-        hours_str = f"{hours:.1f}h" if isinstance(hours, (int, float)) and hours < 9999 else "n/a"
-        lines.append(f"    {layer_code}  {flag:8} ({hours_str})")
+        lines.append(format_staleness_line(layer_code, info))
+        caveat = staleness_caveat(layer_code, staleness_band(info.get("hours")))
+        if caveat:
+            lines.append(f"             note: {caveat}")
 
     lines.append("")
     lines.append("  Active layer inputs:")
@@ -110,6 +117,171 @@ def format_detail_report(snapshot: dict[str, Any]) -> str:
     lines.append(f"    stub/place:   {', '.join(stub) or 'none'}")
     lines.append(f"    dissent:      {len(snapshot.get('dissent_map') or [])} entries")
 
+    return "\n".join(lines)
+
+
+def _layer_by_code(snapshot: dict[str, Any], code: str) -> dict[str, Any] | None:
+    return next((l for l in snapshot["layer_states"] if l["layer_code"] == code), None)
+
+
+def _phase(snapshot: dict[str, Any], code: str) -> str:
+    layer = _layer_by_code(snapshot, code)
+    return (layer or {}).get("phase") or "unknown"
+
+
+def format_explain_report(snapshot: dict[str, Any]) -> str:
+    """Historical explainability — plain-language system narrative for one date."""
+    date = snapshot["snapshot_date"]
+    ig = snapshot.get("interaction_graph") or {}
+    regime = ig.get("regime_code", "unknown")
+    sm = snapshot.get("staleness_map") or {}
+    dissent = snapshot.get("dissent_map") or []
+
+    l1, l2, l3, l4, l5p, l6 = (
+        _phase(snapshot, c) for c in ("L1", "L2", "L3", "L4", "L5", "L6")
+    )
+    l5 = _layer_by_code(snapshot, "L5")
+    l5_sd = (l5 or {}).get("state_data") or {}
+    coherence = l5_sd.get("cross_layer_coherence")
+    l5_phase = l5_sd.get("phase") or l5p
+
+    lines = [
+        "UMSM Historical Explainability",
+        "================================",
+        f"Date:   {date}",
+        f"Regime: {regime}",
+        "",
+        "System narrative",
+        "----------------",
+    ]
+
+    narrative_parts = [
+        f"credit cycle reads {l1}",
+        f"macro {l2}",
+        f"sentiment {l3}",
+        f"business activity {l4}",
+        f"price structure {l6}",
+    ]
+    lines.append("On this date, " + "; ".join(narrative_parts) + ".")
+
+    if dissent:
+        pairs = ", ".join(d.get("pair", "?") for d in dissent)
+        lines.append(
+            f"L5 labels cross-layer structure as {l5_phase} "
+            f"(coherence={coherence}) with dissent on {pairs}."
+        )
+    else:
+        lines.append(
+            f"L5 labels cross-layer structure as {l5_phase} "
+            f"(coherence={coherence}); no registered polarity dissent."
+        )
+
+    lines.append("")
+    lines.append("Layer detail")
+    lines.append("------------")
+    for code in ("L1", "L2", "L3", "L4", "L5", "L6"):
+        layer = _layer_by_code(snapshot, code)
+        if not layer:
+            continue
+        hours = (sm.get(code) or {}).get("hours")
+        band = staleness_label(staleness_band(hours if isinstance(hours, (int, float)) else None))
+        phase = layer.get("phase")
+        conf = layer.get("confidence")
+        lines.append(f"  {code}: {phase} (conf={conf}) — evidence {band}")
+        caveat = staleness_caveat(code, staleness_band(hours if isinstance(hours, (int, float)) else None))
+        if caveat:
+            lines.append(f"       caveat: {caveat}")
+
+    if dissent:
+        lines.append("")
+        lines.append("Dissent (opposing polarities)")
+        lines.append("-----------------------------")
+        for d in dissent:
+            pol = d.get("polarities") or {}
+            pol_s = ", ".join(f"{k}={v}" for k, v in sorted(pol.items()))
+            lines.append(
+                f"  {d.get('pair')}: {pol_s} (strength={d.get('dissent_strength')})"
+            )
+
+    lines.append("")
+    lines.append("This is descriptive state intelligence only — not a forecast.")
+    return "\n".join(lines)
+
+
+def format_staleness_report(snapshot: dict[str, Any]) -> str:
+    """Staleness dashboard for a single snapshot."""
+    sm = snapshot.get("staleness_map") or {}
+    lines = [
+        "UMSM Staleness Report",
+        "=====================",
+        f"Date: {snapshot['snapshot_date']}",
+        "Policy: docs/STALENESS_POLICY.md",
+        "",
+        "Per-layer evidence age:",
+    ]
+    counts: Counter[str] = Counter()
+    for code in ("L1", "L2", "L3", "L4", "L5", "L6"):
+        info = sm.get(code, {})
+        band = staleness_band(info.get("hours") if isinstance(info.get("hours"), (int, float)) else None)
+        counts[band] += 1
+        lines.append(format_staleness_line(code, info))
+
+    lines.append("")
+    lines.append("Summary:")
+    for band in ("fresh", "stale", "very_stale", "missing"):
+        if counts[band]:
+            lines.append(f"  {staleness_label(band)}: {counts[band]} layer(s)")
+
+    very = [c for c in ("L2", "L3", "L4") if staleness_band((sm.get(c) or {}).get("hours")) == "very_stale"]
+    if very:
+        lines.append("")
+        lines.append(
+            "Note: Monthly-driven layers in very_stale band are expected on the daily "
+            f"calendar: {', '.join(very)}. Phase reflects last release, not missing data."
+        )
+    return "\n".join(lines)
+
+
+def format_episode_report(episode_id: str, snapshot: dict[str, Any] | None) -> str:
+    ep = resolve_episode(episode_id)
+    if not ep:
+        raise ValueError(f"Unknown episode {episode_id!r}. Use E1–E8 or anchor date.")
+
+    lines = [
+        f"UMSM Episode Report — {ep.episode_id}: {ep.name}",
+        "=" * (24 + len(ep.name)),
+        f"Primary date:  {ep.primary_date}",
+        f"Anchor dates:  {', '.join(ep.anchors)}",
+        f"Window:        +/- {ep.window_days}d" if ep.window_days else "Window:        single day",
+        f"Narrative:     {ep.narrative}",
+        f"Library doc:   {ep.doc_path}",
+        "",
+    ]
+
+    if snapshot is None:
+        lines.append(f"No snapshot in database for primary date {ep.primary_date}.")
+        lines.append("Run: python -m umsm snapshot build")
+        return "\n".join(lines)
+
+    lines.append(format_explain_report(snapshot))
+    return "\n".join(lines)
+
+
+def format_episode_catalog() -> str:
+    lines = [
+        "UMSM Episode Library",
+        "====================",
+        "Pre-registered stress windows (Phase 2E / Stabilization).",
+        "",
+        f"{'ID':<4} {'Primary':<12} {'Name'}",
+        "-" * 60,
+    ]
+    for item in list_episodes():
+        lines.append(f"{item['id']:<4} {item['primary_date']:<12} {item['name']}")
+    lines.append("")
+    lines.append("Usage: python -m umsm report episode E1")
+    lines.append("       python -m umsm report episode 2008-09-15")
+    lines.append("Docs:  docs/episodes/README.md")
     return "\n".join(lines)
 
 
@@ -444,3 +616,45 @@ def run_report_health() -> str:
         return format_health_report(report)
     finally:
         conn.close()
+
+
+def run_report_explain(snapshot_date: str | None = None) -> str:
+    conn = connect(db_path())
+    try:
+        _require_snapshots(conn)
+        snap = fetch_snapshot(conn, snapshot_date)
+        if not snap:
+            raise RuntimeError(f"No snapshot for date {snapshot_date or 'latest'}.")
+        return format_explain_report(snap)
+    finally:
+        conn.close()
+
+
+def run_report_staleness(snapshot_date: str | None = None) -> str:
+    conn = connect(db_path())
+    try:
+        _require_snapshots(conn)
+        snap = fetch_snapshot(conn, snapshot_date)
+        if not snap:
+            raise RuntimeError(f"No snapshot for date {snapshot_date or 'latest'}.")
+        return format_staleness_report(snap)
+    finally:
+        conn.close()
+
+
+def run_report_episode(episode_key: str) -> str:
+    ep = resolve_episode(episode_key)
+    if not ep:
+        raise ValueError(f"Unknown episode {episode_key!r}. Use E1–E8 or anchor date.")
+    conn = connect(db_path())
+    try:
+        snap = None
+        if table_exists(conn, "system_snapshots"):
+            snap = fetch_snapshot(conn, ep.primary_date)
+        return format_episode_report(episode_key, snap)
+    finally:
+        conn.close()
+
+
+def run_report_episodes_list() -> str:
+    return format_episode_catalog()

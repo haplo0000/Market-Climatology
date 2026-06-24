@@ -1,0 +1,24 @@
+{
+  "experiment_id": "P3-E0",
+  "target": "L6_transition",
+  "target_definition": "1 if L6 phase at t+H differs from L6 phase at t, else 0",
+  "horizon_trading_days": 21,
+  "embargo_trading_days": 21,
+  "min_train_years": 5,
+  "test_window_years": 1,
+  "n_folds": 5,
+  "test_year_starts": [1996, 2001, 2006, 2011, 2016],
+  "data_end_exclusive": "2026-01-01",
+  "gate": {
+    "metric": "brier_score",
+    "beats_persistence_folds_min": 3,
+    "beats_l6_only_folds_min": 3,
+    "n_folds": 5
+  },
+  "models": {
+    "persistence": "P(transition)=0 (phase unchanged)",
+    "l6_only": "logistic: L6 phase one-hot + L6 confidence + L6 flip in prior 10d",
+    "full_snapshot": "logistic: L1-L5/L6 one-hot + L5 coherence + dissent count + regime + max staleness"
+  },
+  "frozen_at": "P3-E0 implementation"
+}

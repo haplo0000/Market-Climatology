@@ -1,0 +1,66 @@
+{
+  "health_ok": true,
+  "health_status": "DEGRADED",
+  "snapshot_count": 10208,
+  "latest_snapshot_date": "2026-06-24",
+  "missing_snapshots": 0,
+  "incomplete_layer_dates": 0,
+  "isolation_violations": 0,
+  "issues": [],
+  "warnings": [
+    "5 series have stale observations vs latest snapshot"
+  ],
+  "latest_staleness_bands": {
+    "L1": "fresh",
+    "L2": "very_stale",
+    "L3": "very_stale",
+    "L4": "very_stale",
+    "L5": "very_stale",
+    "L6": "fresh"
+  },
+  "episode_coverage": [
+    {
+      "id": "E1",
+      "primary_date": "2008-09-15",
+      "snapshot_present": true
+    },
+    {
+      "id": "E2",
+      "primary_date": "2011-08-08",
+      "snapshot_present": true
+    },
+    {
+      "id": "E3",
+      "primary_date": "2015-08-24",
+      "snapshot_present": true
+    },
+    {
+      "id": "E4",
+      "primary_date": "2018-12-24",
+      "snapshot_present": true
+    },
+    {
+      "id": "E5",
+      "primary_date": "2020-03-16",
+      "snapshot_present": true
+    },
+    {
+      "id": "E6",
+      "primary_date": "2022-06-16",
+      "snapshot_present": true
+    },
+    {
+      "id": "E7",
+      "primary_date": "2023-03-10",
+      "snapshot_present": true
+    },
+    {
+      "id": "E8",
+      "primary_date": "2026-06-24",
+      "snapshot_present": true
+    }
+  ],
+  "episodes_missing_snapshot": [],
+  "episodes_covered": 8,
+  "episodes_total": 8
+}

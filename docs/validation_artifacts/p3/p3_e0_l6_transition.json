@@ -1,0 +1,225 @@
+{
+  "experiment": "P3-E0",
+  "target": "L6_transition",
+  "horizon_trading_days": 21,
+  "n_rows": 10068,
+  "date_range": [
+    "1986-01-02",
+    "2025-12-01"
+  ],
+  "overall_transition_rate": 0.2207,
+  "n_folds": 5,
+  "folds": [
+    {
+      "fold_year": 1996,
+      "train": {
+        "start": "1986-01-02",
+        "end": "1995-11-29",
+        "n": 2507
+      },
+      "test": {
+        "start": "1996-01-02",
+        "end": "1996-12-31",
+        "n": 255
+      },
+      "persistence": {
+        "brier": 0.141176,
+        "calibration_error": 0.091176,
+        "n": 255,
+        "event_rate": 0.1412,
+        "mean_pred": 0.0
+      },
+      "l6_only": {
+        "brier": 0.079151,
+        "calibration_error": 0.358017,
+        "n": 255,
+        "event_rate": 0.1412,
+        "mean_pred": 0.1601
+      },
+      "full_snapshot": {
+        "brier": 0.086874,
+        "calibration_error": 0.375316,
+        "n": 255,
+        "event_rate": 0.1412,
+        "mean_pred": 0.0947
+      },
+      "full_beats_persistence": true,
+      "full_beats_l6_only": false,
+      "delta_brier_vs_persistence": 0.054302,
+      "delta_brier_vs_l6_only": -0.007723
+    },
+    {
+      "fold_year": 2001,
+      "train": {
+        "start": "1986-01-02",
+        "end": "2000-11-29",
+        "n": 3772
+      },
+      "test": {
+        "start": "2001-01-02",
+        "end": "2001-12-31",
+        "n": 250
+      },
+      "persistence": {
+        "brier": 0.088,
+        "calibration_error": 0.038,
+        "n": 250,
+        "event_rate": 0.088,
+        "mean_pred": 0.0
+      },
+      "l6_only": {
+        "brier": 0.122617,
+        "calibration_error": 0.169281,
+        "n": 250,
+        "event_rate": 0.088,
+        "mean_pred": 0.3176
+      },
+      "full_snapshot": {
+        "brier": 0.144035,
+        "calibration_error": 0.276278,
+        "n": 250,
+        "event_rate": 0.088,
+        "mean_pred": 0.3265
+      },
+      "full_beats_persistence": false,
+      "full_beats_l6_only": false,
+      "delta_brier_vs_persistence": -0.056035,
+      "delta_brier_vs_l6_only": -0.021418
+    },
+    {
+      "fold_year": 2006,
+      "train": {
+        "start": "1986-01-02",
+        "end": "2005-11-30",
+        "n": 5030
+      },
+      "test": {
+        "start": "2006-01-03",
+        "end": "2006-12-29",
+        "n": 251
+      },
+      "persistence": {
+        "brier": 0.16733,
+        "calibration_error": 0.117331,
+        "n": 251,
+        "event_rate": 0.1673,
+        "mean_pred": 0.0
+      },
+      "l6_only": {
+        "brier": 0.16368,
+        "calibration_error": 0.214663,
+        "n": 251,
+        "event_rate": 0.1673,
+        "mean_pred": 0.2476
+      },
+      "full_snapshot": {
+        "brier": 0.193992,
+        "calibration_error": 0.383505,
+        "n": 251,
+        "event_rate": 0.1673,
+        "mean_pred": 0.2858
+      },
+      "full_beats_persistence": false,
+      "full_beats_l6_only": false,
+      "delta_brier_vs_persistence": -0.026662,
+      "delta_brier_vs_l6_only": -0.030312
+    },
+    {
+      "fold_year": 2011,
+      "train": {
+        "start": "1986-01-02",
+        "end": "2010-12-01",
+        "n": 6292
+      },
+      "test": {
+        "start": "2011-01-03",
+        "end": "2011-12-30",
+        "n": 252
+      },
+      "persistence": {
+        "brier": 0.337301,
+        "calibration_error": 0.287302,
+        "n": 252,
+        "event_rate": 0.3373,
+        "mean_pred": 0.0
+      },
+      "l6_only": {
+        "brier": 0.207382,
+        "calibration_error": 0.248857,
+        "n": 252,
+        "event_rate": 0.3373,
+        "mean_pred": 0.2441
+      },
+      "full_snapshot": {
+        "brier": 0.208113,
+        "calibration_error": 0.151254,
+        "n": 252,
+        "event_rate": 0.3373,
+        "mean_pred": 0.2464
+      },
+      "full_beats_persistence": true,
+      "full_beats_l6_only": false,
+      "delta_brier_vs_persistence": 0.129188,
+      "delta_brier_vs_l6_only": -0.000731
+    },
+    {
+      "fold_year": 2016,
+      "train": {
+        "start": "1986-01-02",
+        "end": "2015-12-01",
+        "n": 7553
+      },
+      "test": {
+        "start": "2016-01-04",
+        "end": "2016-12-30",
+        "n": 252
+      },
+      "persistence": {
+        "brier": 0.246031,
+        "calibration_error": 0.196032,
+        "n": 252,
+        "event_rate": 0.246,
+        "mean_pred": 0.0
+      },
+      "l6_only": {
+        "brier": 0.149004,
+        "calibration_error": 0.158547,
+        "n": 252,
+        "event_rate": 0.246,
+        "mean_pred": 0.2442
+      },
+      "full_snapshot": {
+        "brier": 0.15487,
+        "calibration_error": 0.311295,
+        "n": 252,
+        "event_rate": 0.246,
+        "mean_pred": 0.2045
+      },
+      "full_beats_persistence": true,
+      "full_beats_l6_only": false,
+      "delta_brier_vs_persistence": 0.091161,
+      "delta_brier_vs_l6_only": -0.005866
+    }
+  ],
+  "gate": {
+    "full_beats_persistence_folds": 3,
+    "full_beats_l6_only_folds": 0,
+    "required_folds": 3,
+    "skill_confirmed": false
+  },
+  "overall_oos_means": {
+    "persistence": {
+      "mean_brier": 0.195968,
+      "mean_calibration_error": 0.145968
+    },
+    "l6_only": {
+      "mean_brier": 0.144367,
+      "mean_calibration_error": 0.229873
+    },
+    "full_snapshot": {
+      "mean_brier": 0.157577,
+      "mean_calibration_error": 0.29953
+    }
+  },
+  "verdict": "NO SKILL DETECTED"
+}
