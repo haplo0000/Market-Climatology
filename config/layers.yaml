@@ -94,12 +94,52 @@ l4:
       logic: "indprod_yoy >= yoy_min OR tcu_level >= tcu_min"
     default: "stable"
 
+# Phase 2D Stage 1 — L5 active (cross-layer structure from layer states only; Rule L5-A).
 l5:
-  status: "stub"
+  status: "active"
   field: "quantitative_phase"
-  values: ["awaiting_upstream_layers"]
-  placeholder_state:
-    status: "awaiting_upstream_layers"
-    cross_layer_coherence: null
-    correlation_regime: null
-  note: "Per LAYER_DEFINITIONS.md v1.1 — stub only until upstream layers validated."
+  values: ["fragmented", "mixed", "aligned", "redundant", "transitioning"]
+  rule_l5a: "layer_states_only"
+  min_confidence_for_vote: 0.35
+  transition_window_days: 5
+  redundancy_pairs:
+    - ["L2", "L4", "indprod_shared_signal"]
+    - ["L3", "L6", "psychology_price_feedback"]
+  polarity_maps:
+    L1:
+      contraction: -1
+      late_cycle: 0
+      expansion: 1
+    L2:
+      contraction: -1
+      slowdown: 0
+      expansion: 1
+    L3:
+      fear: -1
+      caution: -1
+      neutral: 0
+      optimism: 1
+      euphoria: 1
+    L4:
+      deteriorating: -1
+      weak: -1
+      stable: 0
+      strong: 1
+      exceptional: 1
+    L6:
+      downtrend: -1
+      range: 0
+      uptrend: 1
+  rules:
+    fragmented:
+      agreement_max: 0.40
+      tension_min: 0.50
+    aligned:
+      agreement_min: 0.70
+      tension_max: 0.35
+    redundant:
+      agreement_min: 0.70
+      redundancy_min: 1
+    transitioning:
+      co_transition_min: 2
+    default: "mixed"

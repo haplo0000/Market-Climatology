@@ -1,4 +1,4 @@
-"""Layer state estimators — L1/L2/L3/L6 active; L4/L5 stub."""
+"""Layer state estimators — all layers active (L5 cross-layer meta)."""
 
 from umsm.layers.engine import run_build_layers
 

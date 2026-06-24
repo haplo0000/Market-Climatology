@@ -28,6 +28,7 @@ class HealthReport:
     stale_series: list[str] = field(default_factory=list)
     stub_summary: dict[str, int] = field(default_factory=dict)
     regime_counts: dict[str, int] = field(default_factory=dict)
+    dissent_map_count: int = 0
 
 
 def _require_snapshots(conn: sqlite3.Connection) -> None:
@@ -66,7 +67,18 @@ def format_detail_report(snapshot: dict[str, Any]) -> str:
         if not layer.get("active"):
             continue
         inputs = layer.get("state_data", {}).get("inputs") or {}
-        if inputs:
+        if layer["layer_code"] == "L5":
+            sd = layer.get("state_data") or {}
+            lines.append(
+                f"    L5: coherence={sd.get('cross_layer_coherence')} "
+                f"tension={sd.get('system_tension_score')} "
+                f"regime_consistency={sd.get('regime_consistency')}"
+            )
+            for pair in sd.get("dissent_pairs") or []:
+                lines.append(f"    L5 dissent: {pair.get('pair')} strength={pair.get('dissent_strength')}")
+            for flag in sd.get("redundancy_flags") or []:
+                lines.append(f"    L5 redundancy: {flag.get('pair')} ({flag.get('reason')})")
+        elif inputs:
             parts = ", ".join(f"{k}={v}" for k, v in inputs.items() if v is not None)
             lines.append(f"    {layer['layer_code']}: {parts or '(none)'}")
         ctx = layer.get("state_data", {}).get("context") or {}
@@ -95,14 +107,16 @@ def format_detail_report(snapshot: dict[str, Any]) -> str:
     lines.append("  Metadata:")
     lines.append(f"    created_at:   {snapshot.get('created_at', 'n/a')}")
     lines.append(f"    active:       {', '.join(active) or 'n/a'}")
-    lines.append(f"    stub/place:   {', '.join(stub) or 'L5'}")
+    lines.append(f"    stub/place:   {', '.join(stub) or 'none'}")
     lines.append(f"    dissent:      {len(snapshot.get('dissent_map') or [])} entries")
 
     return "\n".join(lines)
 
 
 def _layer_phase_counts(snapshots: list[dict[str, Any]]) -> dict[str, Counter]:
-    counts: dict[str, Counter] = {code: Counter() for code in ("L1", "L2", "L3", "L4", "L6")}
+    counts: dict[str, Counter] = {
+        code: Counter() for code in ("L1", "L2", "L3", "L4", "L5", "L6")
+    }
     for snap in snapshots:
         for layer in snap["layer_states"]:
             code = layer["layer_code"]
@@ -134,20 +148,13 @@ def format_range_report(start: str, end: str, snapshots: list[dict[str, Any]]) -
 
     lines.append("")
     lines.append("Layer phase counts (active layers only):")
-    for layer_code in ("L1", "L2", "L3", "L4", "L6"):
+    for layer_code in ("L1", "L2", "L3", "L4", "L5", "L6"):
         lines.append(f"  {layer_code}:")
         for phase, count in phase_counts[layer_code].most_common():
             lines.append(f"    {phase:16} {count}")
 
-    stub_phases = Counter()
-    for snap in snapshots:
-        for layer in snap["layer_states"]:
-            if layer["layer_code"] == "L5" and not layer.get("active"):
-                stub_phases[layer["layer_code"]] += 1
     lines.append("")
-    lines.append("Stub rows (all dates in range):")
-    for code in ("L5",):
-        lines.append(f"  {code}: {stub_phases.get(code, 0)} snapshot entries")
+    lines.append("All layers active in range (no stubs).")
 
     return "\n".join(lines)
 
@@ -276,6 +283,7 @@ def run_health_checks(conn: sqlite3.Connection) -> HealthReport:
     # Stub summary from latest snapshot
     latest_snap = fetch_snapshot(conn)
     if latest_snap:
+        report.dissent_map_count = len(latest_snap.get("dissent_map") or [])
         for layer in latest_snap["layer_states"]:
             if layer["layer_code"] == "L5" and not layer.get("active"):
                 report.stub_summary[layer["layer_code"]] = 1
@@ -283,11 +291,23 @@ def run_health_checks(conn: sqlite3.Connection) -> HealthReport:
             (l for l in latest_snap["layer_states"] if l["layer_code"] == "L4"),
             None,
         )
-        if l4 and not l4.get("active"):
-            report.warnings.append("L4 is not active in latest snapshot")
-        elif l4 and l4.get("phase") == "placeholder":
+        if l4 and l4.get("phase") == "placeholder":
             report.ok = False
             report.issues.append("L4 still placeholder in latest snapshot")
+        l5 = next(
+            (l for l in latest_snap["layer_states"] if l["layer_code"] == "L5"),
+            None,
+        )
+        if l5 and not l5.get("active"):
+            report.warnings.append("L5 is not active in latest snapshot")
+        elif l5 and l5.get("phase") == "awaiting_upstream_layers":
+            report.ok = False
+            report.issues.append("L5 still stub placeholder in latest snapshot")
+        elif l5:
+            sd = l5.get("state_data") or {}
+            if sd.get("rule_l5a") != "layer_states_only":
+                report.ok = False
+                report.issues.append("L5 Rule L5-A not enforced in state_data")
         l3 = next(
             (l for l in latest_snap["layer_states"] if l["layer_code"] == "L3"),
             None,
@@ -367,14 +387,9 @@ def format_health_report(report: HealthReport) -> str:
     lines.append("")
     lines.append("L3 Stage 1: active (UMCSENT primary; VIXCLS context-only)")
     lines.append("L4 Stage 1: active (INDPRO cross-read + TCU; Rule L4-A)")
+    lines.append("L5 Stage 1: active (cross-layer structure; Rule L5-A)")
     lines.append("")
-    lines.append("Stub layer summary (latest snapshot):")
-    if report.stub_summary:
-        for code in ("L5",):
-            if code in report.stub_summary:
-                lines.append(f"  {code}: stub (expected)")
-    else:
-        lines.append("  (no snapshot available)")
+    lines.append(f"L5 dissent_map (latest): {report.dissent_map_count} entries")
 
     lines.append("")
     lines.append("Regime distribution (all snapshots):")

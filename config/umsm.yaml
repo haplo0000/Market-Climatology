@@ -21,4 +21,4 @@ yahoo:
 snapshot:
   version: "v1"
   hypothesis_id: "H-linear-v1"
-  l5_status_field: "stub"
+  l5_status_field: "active"

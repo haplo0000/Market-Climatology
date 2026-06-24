@@ -14,12 +14,16 @@ from umsm.db.migrate import get_migration_status
 from umsm.snapshot.graph_seed import seed_interaction_graph
 from umsm.snapshot.regime import classify_regime
 
+
+def _dissent_map_from_state(state: dict[str, Any]) -> list[dict[str, Any]]:
+    return list(state.get("dissent_pairs") or [])
+
 LAYER_ACTIVE = {
     "L1": ("active", True),
     "L2": ("active", True),
     "L3": ("active", True),
     "L4": ("active", True),
-    "L5": ("stub", False),
+    "L5": ("active", True),
     "L6": ("active", True),
 }
 
@@ -49,7 +53,7 @@ def _layer_entry(row: sqlite3.Row) -> dict[str, Any]:
         "phase": state.get("phase"),
     }
     if layer_code == "L5":
-        entry["l5_status"] = "stub"
+        entry["l5_status"] = "active"
     return entry
 
 
@@ -77,6 +81,13 @@ def compose_snapshot_for_date(
     interaction_graph["regime_code"] = regime_code
     interaction_graph["regime_confidence"] = regime_confidence
 
+    l5_entry = next((e for e in layer_entries if e["layer_code"] == "L5"), None)
+    dissent_map: list[dict[str, Any]] = []
+    if l5_entry:
+        dissent_map = _dissent_map_from_state(l5_entry.get("state_data") or {})
+
+    l5_status = snap_cfg.get("l5_status_field", "active")
+
     return {
         "snapshot_id": str(uuid.uuid4()),
         "snapshot_date": snapshot_date,
@@ -85,8 +96,8 @@ def compose_snapshot_for_date(
         "layer_states": layer_entries,
         "interaction_graph": interaction_graph,
         "staleness_map": staleness_map,
-        "dissent_map": [],
-        "l5_status": snap_cfg.get("l5_status_field", "stub"),
+        "dissent_map": dissent_map,
+        "l5_status": l5_status,
         "snapshot_version": snap_cfg["version"],
         "metadata": {
             "platform_version": load_umsm_config()["meta"]["version"],
@@ -261,4 +272,6 @@ def format_snapshot_summary(snapshot: dict[str, Any]) -> str:
             f"conf={layer.get('confidence')}"
         )
     lines.append(f"  edges:       {len(ig.get('edges', []))} (seed, no learning)")
+    dissent = snapshot.get("dissent_map") or []
+    lines.append(f"  dissent:     {len(dissent)} pair(s)")
     return "\n".join(lines)

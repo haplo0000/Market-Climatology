@@ -10,6 +10,8 @@ See `docs/PHASE_2B_STATUS.md` — L3 Stage 1 active (UMCSENT primary, VIXCLS con
 
 See `docs/PHASE_2C_L4_CORPORATE_HEALTH_PLAN.md` — L4 Stage 1 **complete** (`docs/PHASE_2C_STATUS.md`).
 
+**Phase 2D (planning):** `docs/PHASE_2D_L5_QUANT_RELATIONSHIPS_PLAN.md` — L5 Stage 1 **complete** (`docs/PHASE_2D_STATUS.md`).
+
 ## Checklist
 
 | Step | Description | Status |

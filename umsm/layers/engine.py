@@ -14,17 +14,17 @@ from umsm.layers.l1 import estimate_l1
 from umsm.layers.l2 import estimate_l2
 from umsm.layers.l3 import estimate_l3
 from umsm.layers.l4 import estimate_l4
-from umsm.layers.l5_stub import estimate_l5
+from umsm.layers.l5 import UPSTREAM_LAYERS, estimate_l5
 from umsm.layers.l6 import estimate_l6
 
 ESTIMATOR_VERSION = "v1-rules-mve13"
 
-LAYER_MAP: list[tuple[int, str, Callable[..., dict[str, Any]]]] = [
+# L5 runs after L6 each date — reads in-memory upstream states only (Rule L5-A).
+BASE_LAYER_MAP: list[tuple[int, str, Callable[..., dict[str, Any]]]] = [
     (1, "L1", estimate_l1),
     (2, "L2", estimate_l2),
     (3, "L3", estimate_l3),
     (4, "L4", estimate_l4),
-    (5, "L5", estimate_l5),
     (6, "L6", estimate_l6),
 ]
 
@@ -83,6 +83,31 @@ def upsert_layer_states(conn: sqlite3.Connection, rows: list[tuple[Any, ...]]) -
     return len(rows)
 
 
+def _upstream_snapshot(state: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "phase": state.get("phase"),
+        "confidence": state.get("confidence"),
+        "staleness_hours": state.get("staleness_hours"),
+        "field": state.get("field"),
+    }
+
+
+def _append_phase_history(
+    history: dict[str, list[tuple[str, str]]],
+    as_of: str,
+    upstream: dict[str, dict[str, Any]],
+    window: int,
+) -> None:
+    for code in UPSTREAM_LAYERS:
+        phase = upstream.get(code, {}).get("phase")
+        if phase is None:
+            continue
+        hist = history.setdefault(code, [])
+        hist.append((as_of, phase))
+        if len(hist) > window + 1:
+            history[code] = hist[-(window + 1) :]
+
+
 @dataclass
 class BuildResult:
     rows_written: int = 0
@@ -104,11 +129,20 @@ def build_all_layer_states(conn: sqlite3.Connection) -> BuildResult:
     if not dates:
         raise RuntimeError("No calendar dates found. Run: python -m umsm ingest")
 
+    window = int(cfg.get("l5", {}).get("transition_window_days", 5))
+    phase_history: dict[str, list[tuple[str, str]]] = {}
+    prior_upstream: dict[str, dict[str, Any]] | None = None
+    prior_as_of: str | None = None
+
     rows: list[tuple[Any, ...]] = []
     for as_of in dates:
-        for layer_id, layer_code, estimator in LAYER_MAP:
+        day_upstream: dict[str, dict[str, Any]] = {}
+        day_rows: list[tuple[Any, ...]] = []
+
+        for layer_id, layer_code, estimator in BASE_LAYER_MAP:
             state = estimator(conn, as_of, cfg)
-            rows.append(
+            day_upstream[layer_code] = _upstream_snapshot(state)
+            day_rows.append(
                 (
                     layer_id,
                     layer_code,
@@ -121,6 +155,33 @@ def build_all_layer_states(conn: sqlite3.Connection) -> BuildResult:
                 )
             )
 
+        l5_state = estimate_l5(
+            conn,
+            as_of,
+            cfg,
+            upstream_states=day_upstream,
+            prior_upstream_states=prior_upstream,
+            prior_as_of=prior_as_of,
+            phase_history=phase_history,
+        )
+        day_rows.append(
+            (
+                5,
+                "L5",
+                as_of,
+                json.dumps(l5_state),
+                float(l5_state["confidence"]),
+                l5_state.get("staleness_hours"),
+                None,
+                l5_state.get("estimator_version", "v1-rules-l5-stage1"),
+            )
+        )
+        rows.extend(day_rows)
+
+        _append_phase_history(phase_history, as_of, day_upstream, window)
+        prior_upstream = day_upstream
+        prior_as_of = as_of
+
     conn.execute("DELETE FROM layer_states")
     upsert_layer_states(conn, rows)
 
@@ -131,7 +192,7 @@ def build_all_layer_states(conn: sqlite3.Connection) -> BuildResult:
         ).fetchall()
     }
     latest: dict[str, dict[str, Any]] = {}
-    for layer_code in ("L1", "L2", "L3", "L4", "L6"):
+    for layer_code in ("L1", "L2", "L3", "L4", "L5", "L6"):
         row = conn.execute(
             """
             SELECT as_of, state_data FROM layer_states
@@ -175,7 +236,11 @@ def format_build_summary(result: BuildResult) -> str:
         "=======================",
         f"Dates:        {result.dates_processed}",
         f"Rows:         {result.rows_written}",
-        f"Estimators:   L1/L2/L6={ESTIMATOR_VERSION}; L3=v1-rules-l3-stage1; L4=v1-rules-l4-stage1",
+        (
+            "Estimators:   L1/L2/L6="
+            f"{ESTIMATOR_VERSION}; L3=v1-rules-l3-stage1; "
+            "L4=v1-rules-l4-stage1; L5=v1-rules-l5-stage1"
+        ),
         "",
         "Rows by layer:",
     ]
@@ -184,18 +249,16 @@ def format_build_summary(result: BuildResult) -> str:
         lines.append(f"  {layer_code:3} {count}")
 
     lines.append("")
-    lines.append("Latest active layers:")
-    for layer_code in ("L1", "L2", "L3", "L4", "L6"):
+    lines.append("Latest layers (all active):")
+    for layer_code in ("L1", "L2", "L3", "L4", "L5", "L6"):
         st = result.latest.get(layer_code, {})
         if st:
+            extra = ""
+            if layer_code == "L5":
+                extra = f"  coherence={st.get('cross_layer_coherence')}"
             lines.append(
                 f"  {layer_code}  {st.get('as_of', 'n/a')}  "
                 f"{st.get('field', '?')}={st.get('phase')}  "
-                f"conf={st.get('confidence')}"
+                f"conf={st.get('confidence')}{extra}"
             )
-    lines.append("")
-    lines.append("Stub:")
-    for layer_code in ("L5",):
-        count = result.counts_by_layer.get(layer_code, 0)
-        lines.append(f"  {layer_code}  stub ({count} rows)")
     return "\n".join(lines)
