@@ -1,0 +1,23 @@
+{
+  "n_dates": 10208,
+  "co_occurrence": {
+    "l2_expansion_l4_strong_or_exceptional": {
+      "count": 2855,
+      "denom_l2_expansion_days": 4276,
+      "rate": 0.6676800748362957
+    },
+    "l2_slowdown_and_l6_uptrend": 3035,
+    "l1_expansion_and_l6_uptrend": 5191
+  },
+  "l3_l6_dissent_rate_full": 0.3013,
+  "l3_l6_dissent_rate_365d": 0.9008,
+  "kappa_l2_l4": 0.06672540538477194,
+  "kappa_l3_l6": 0.07014275114962794,
+  "agreement_l3_l6": 0.4088949843260188,
+  "indprod_counterfactual": {
+    "kappa_l2_l4_full_l4": 0.06672540538477194,
+    "kappa_l2_l4_tcu_only": 0.04773844979993599,
+    "hypothesis_indprod_only_overlap": true
+  },
+  "verdict_g2": "PASS"
+}

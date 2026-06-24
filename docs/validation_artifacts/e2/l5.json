@@ -1,0 +1,98 @@
+{
+  "n_l5_rows": 10208,
+  "distribution": {
+    "phase_shares": {
+      "aligned": 0.0355,
+      "fragmented": 0.3484,
+      "mixed": 0.2767,
+      "redundant": 0.3277,
+      "transitioning": 0.0118
+    },
+    "mean_cross_layer_coherence_full": 0.5369,
+    "mean_cross_layer_coherence_365d": 0.2576,
+    "mean_confidence": 0.2959,
+    "l3_l6_dissent_rate_full": 0.3013,
+    "l3_l6_dissent_rate_365d": 0.9008
+  },
+  "meta_checks": {
+    "L5-1_rule_l5a": true,
+    "L5-2_no_observations": true,
+    "L5-3_dissent_map_parity": true,
+    "L5-4_not_l6_proxy": true,
+    "L5-5_redundancy_flags_l24": true
+  },
+  "meta_all_pass": true,
+  "l5_l6_correlation": 0.2257,
+  "l24_redundancy": {
+    "same_polarity_high_conf_days": 3655,
+    "flagged_days": 3655,
+    "kappa_l2_l4": 0.06672540538477194
+  },
+  "dissent_map_parity_samples": [
+    {
+      "date": "1986-01-02",
+      "dissent_map_len": 0,
+      "dissent_pairs_len": 0,
+      "match": true
+    },
+    {
+      "date": "1996-02-05",
+      "dissent_map_len": 0,
+      "dissent_pairs_len": 0,
+      "match": true
+    },
+    {
+      "date": "2006-03-21",
+      "dissent_map_len": 0,
+      "dissent_pairs_len": 0,
+      "match": true
+    },
+    {
+      "date": "2016-05-02",
+      "dissent_map_len": 4,
+      "dissent_pairs_len": 4,
+      "match": true
+    },
+    {
+      "date": "2026-06-24",
+      "dissent_map_len": 2,
+      "dissent_pairs_len": 2,
+      "match": true
+    }
+  ],
+  "sensitivity": {
+    "baseline_phase_shares": {
+      "aligned": 0.0359,
+      "fragmented": 0.3526,
+      "mixed": 0.2804,
+      "redundant": 0.3312
+    },
+    "S1_no_l6_phase_shares": {
+      "aligned": 0.0911,
+      "fragmented": 0.4193,
+      "mixed": 0.26,
+      "redundant": 0.2296
+    },
+    "S2_no_l3_phase_shares": {
+      "aligned": 0.16,
+      "fragmented": 0.3072,
+      "mixed": 0.2634,
+      "redundant": 0.2694
+    },
+    "S3_neutral_exclude_phase_shares": {
+      "aligned": 0.0737,
+      "fragmented": 0.3,
+      "mixed": 0.2936,
+      "redundant": 0.3328
+    },
+    "fragmented_pct_baseline": 35.26,
+    "fragmented_pct_s1": 41.93,
+    "fragmented_delta_pp_s1": -6.67,
+    "s1_l6_dominance": false,
+    "mean_coherence_baseline": 0.5369,
+    "mean_coherence_s1": 0.5304,
+    "mean_coherence_s2": 0.6075,
+    "mean_coherence_s3": 0.6222
+  },
+  "verdict_g4": "CONDITIONAL"
+}
