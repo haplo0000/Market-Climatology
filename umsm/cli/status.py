@@ -56,7 +56,7 @@ def _inspect_db(path: Path) -> tuple[MigrationStatus, int | None, dict[str, int]
                 """
             ).fetchall()
             layer_counts = {r[0]: r[1] for r in rows}
-            for layer_code in ("L1", "L2", "L3", "L6"):
+            for layer_code in ("L1", "L2", "L3", "L4", "L6"):
                 row = conn.execute(
                     """
                     SELECT as_of, state_data FROM layer_states
@@ -154,7 +154,7 @@ def format_status() -> str:
                     f"{st.get('field', '?')}={st.get('phase')} "
                     f"(conf={st.get('confidence')})"
                 )
-        for layer_code, label in (("L4", "placeholder"), ("L5", "stub")):
+        for layer_code, label in (("L5", "stub"),):
             if layer_code in layer_counts:
                 lines.append(f"  {layer_code}  {label} ({layer_counts[layer_code]} rows)")
     else:

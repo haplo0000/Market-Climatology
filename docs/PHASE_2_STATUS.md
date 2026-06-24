@@ -6,6 +6,10 @@
 
 See `docs/PHASE_2B_STATUS.md` — L3 Stage 1 active (UMCSENT primary, VIXCLS context-only).
 
+## Phase 2C
+
+See `docs/PHASE_2C_L4_CORPORATE_HEALTH_PLAN.md` — L4 Stage 1 **complete** (`docs/PHASE_2C_STATUS.md`).
+
 ## Checklist
 
 | Step | Description | Status |

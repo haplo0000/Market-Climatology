@@ -65,11 +65,34 @@ l3:
   context:
     vix_phase_driving: false
 
+# Phase 2C Stage 1 — L4 active (INDPRO cross-read + TCU; Rule L4-A business activity only).
 l4:
-  status: "placeholder"
-  field: "fundamentals_phase"
-  values: ["placeholder"]
-  note: "No external data in Phase 2A. Activates in a later phase."
+  status: "active"
+  field: "corporate_health_phase"
+  values: ["deteriorating", "weak", "stable", "strong", "exceptional"]
+  lookback_months: 12
+  mom_months: 3
+  phase_series: ["indprod", "capacity_util"]
+  confidence_series: ["business_optimism"]
+  rule_l4a: "business_activity_only"
+  rules:
+    deteriorating:
+      indprod_yoy_max: -3.0
+      tcu_level_max: 72.0
+      logic: "indprod_yoy <= yoy_max OR (tcu_level <= tcu_max AND tcu_delta_3m < 0)"
+    exceptional:
+      indprod_yoy_min: 4.0
+      tcu_level_min: 80.0
+      logic: "indprod_yoy >= yoy_min AND tcu_level >= tcu_min"
+    weak:
+      indprod_yoy_max: 0.0
+      tcu_level_max: 76.0
+      logic: "indprod_yoy <= yoy_max OR tcu_level <= tcu_max"
+    strong:
+      indprod_yoy_min: 2.0
+      tcu_level_min: 78.0
+      logic: "indprod_yoy >= yoy_min OR tcu_level >= tcu_min"
+    default: "stable"
 
 l5:
   status: "stub"

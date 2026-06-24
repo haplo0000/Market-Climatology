@@ -44,6 +44,8 @@ series:
     frequency: "monthly"
     release_lag_days: 20
     is_price_series: false
+    series_name: "Industrial Production Index"
+    # L4 cross-read (activity only): observations shared; L2 logic unchanged
   spx_close:
     source: "yahoo"
     yahoo_ticker: "^GSPC"
@@ -67,5 +69,14 @@ series:
     release_lag_days: 1
     is_price_series: false
     series_name: "CBOE Volatility Index (context only)"
+  capacity_util:
+    fred_id: "TCU"
+    primary_layer: "L4"
+    layer_role: "primary"
+    frequency: "monthly"
+    release_lag_days: 20
+    is_price_series: false
+    series_name: "Total Industry Capacity Utilization"
+  # business_optimism:  # Stage 2 — NFIB not on FRED; confidence boost only
   # aaii_sentiment:  # Stage 2 — not ingested
   # cot_spx_net_spec:  # Stage 2 — not ingested

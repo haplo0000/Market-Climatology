@@ -26,6 +26,7 @@ CSV_SERIES = {
     "indprod": ("INDPRO", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO", 20),
     "consumer_sentiment": ("UMCSENT", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT", 20),
     "vix_context": ("VIXCLS", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS", 1),
+    "capacity_util": ("TCU", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TCU", 20),
 }
 
 
