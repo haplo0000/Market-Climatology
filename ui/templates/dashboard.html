@@ -5,41 +5,38 @@
 
   <header class="header">
     <div class="header-top">
-      <h1>UMSM Market-State Dashboard</h1>
-      <p class="mission">Market-state intelligence only — no forecasts, trading, or alpha claims.</p>
+      <h1>Daily Market Brief</h1>
+      <p class="subtitle">Generated from UMSM — market-state intelligence only.</p>
+      <p class="mission-lock">No forecasts · No trading advice · No alpha claims</p>
     </div>
     <form class="date-form" method="get" action="/date/{{ vm.snapshot_date }}" onsubmit="return navigateDate(event)">
-      <label for="snapshot_date">Snapshot date</label>
+      <label for="snapshot_date">Brief date</label>
       <input type="date" id="snapshot_date" name="snapshot_date"
              value="{{ vm.snapshot_date }}"
              min="{{ vm.min_date }}" max="{{ vm.max_date }}">
-      <button type="submit">Go</button>
+      <button type="submit">View brief</button>
       <a class="btn-link" href="/">Latest ({{ vm.latest_available_date }})</a>
     </form>
     <div class="header-meta">
-      <span><strong>Date:</strong> {{ vm.snapshot_date }}</span>
-      <span><strong>Regime:</strong> {{ vm.regime | replace('_', ' ') }}</span>
+      <span class="meta-pill"><strong>Date</strong> {{ vm.snapshot_date }}</span>
+      <span class="meta-pill"><strong>Regime</strong> {{ vm.regime | replace('_', ' ') }}</span>
       {% if vm.regime_confidence is not none %}
-      <span><strong>Reg. conf:</strong> {{ '%.2f'|format(vm.regime_confidence) }}</span>
+      <span class="meta-pill"><strong>Confidence</strong> {{ '%.0f'|format(vm.regime_confidence * 100) }}%</span>
       {% endif %}
-      <span class="muted">ID {{ vm.snapshot_id[:8] }}…</span>
     </div>
   </header>
 
-  <div class="grid-two">
-  {% include "partials/layer_panel.html" %}
-  {% include "partials/l5_panel.html" %}
-  </div>
-
   {% include "partials/narrative.html" %}
+  {% include "partials/coherence_hero.html" %}
+  {% include "partials/prompts.html" %}
+  {% include "partials/layer_panel.html" %}
 
-  <div class="grid-two">
-  {% include "partials/rarity_timeline.html" %}
-  {% include "partials/episodes.html" %}
+  <div class="grid-two section-secondary">
+    {% include "partials/rarity_timeline.html" %}
+    {% include "partials/episodes.html" %}
   </div>
 
   {% include "partials/analogs.html" %}
-  {% include "partials/prompts.html" %}
   {% include "partials/footer.html" %}
 </div>
 <script src="/static/app.js"></script>

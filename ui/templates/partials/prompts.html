@@ -1,11 +1,16 @@
-<section class="card" id="prompts">
-  <h2>Investigation prompts</h2>
-  <ul class="prompt-list">
+<section class="card prompts-hero" id="prompts">
+  <div class="hero-label">Follow-up</div>
+  <h2>Things worth investigating today</h2>
+  {% if vm.prompts %}
+  <ul class="prompt-cards">
     {% for prompt in vm.prompts %}
-    <li>
-      <a href="{{ prompt.href }}">{{ prompt.label }}</a>
-      <span class="muted">— {{ prompt.reason }}</span>
+    <li class="prompt-card">
+      <a class="prompt-link" href="{{ prompt.href }}">{{ prompt.label }}</a>
+      <p class="prompt-reason">{{ prompt.reason }}</p>
     </li>
     {% endfor %}
   </ul>
+  {% else %}
+  <p class="muted">No additional prompts for this date — review the market story and layer panel.</p>
+  {% endif %}
 </section>

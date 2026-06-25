@@ -9,11 +9,14 @@ from typing import Any
 @dataclass
 class LayerView:
     code: str
+    display_name: str
     phase: str | None
     confidence: float | None
     staleness_band: str
     staleness_label: str
     active: bool
+    tone: str
+    summary: str
 
 
 @dataclass
@@ -92,6 +95,8 @@ class DashboardViewModel:
     episode_verdict: str
     trust: TrustBannerView
     prompts: list[PromptView]
+    story_heading: str = "Today's Market Story"
+    narrative_brief: str = ""
     footer_disclaimer: str = (
         "Historical context only. Not a forecast. Not trading advice. "
         "Market-state intelligence only — no alpha claims."

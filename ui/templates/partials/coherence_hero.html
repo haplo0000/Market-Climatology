@@ -1,0 +1,36 @@
+<section class="card coherence-hero tone-{{ phase_tone(vm.l5.phase) }}" id="l5">
+  <div class="coherence-header">
+    <div>
+      <div class="hero-label">System read</div>
+      <h2 class="coherence-title">System Coherence</h2>
+    </div>
+    <div class="coherence-score-block">
+      <div class="coherence-score">
+        {% if vm.l5.coherence is not none %}
+          {{ coherence_percent(vm.l5.coherence) }}
+        {% else %}
+          n/a
+        {% endif %}
+      </div>
+      <div class="coherence-bucket">{{ vm.l5.coherence_bucket | replace('_', ' ') }}</div>
+    </div>
+  </div>
+  <div class="coherence-body">
+    <div class="coherence-stat">
+      <span class="stat-label">Phase</span>
+      <span class="stat-value">{{ (vm.l5.phase or 'n/a') | replace('_', ' ') }}</span>
+    </div>
+    <div class="coherence-stat coherence-tensions">
+      <span class="stat-label">Major tensions</span>
+      {% if vm.l5.dissent_pairs %}
+      <ul class="tension-list">
+        {% for pair in vm.l5.dissent_pairs %}
+        <li><span class="pair-code">{{ pair }}</span> {{ dissent_label(pair) }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <span class="stat-value muted">No registered layer opposition today.</span>
+      {% endif %}
+    </div>
+  </div>
+</section>

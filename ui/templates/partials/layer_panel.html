@@ -1,13 +1,17 @@
-<section class="card" id="layers">
-  <h2>Six-layer state</h2>
+<section class="card layer-section" id="layers">
+  <div class="hero-label">Subsystem states</div>
+  <h2>Six-layer market read</h2>
   <div class="layer-grid">
     {% for layer in vm.layers %}
-    <div class="layer-cell band-{{ layer.staleness_band }}">
-      <div class="layer-code">{{ layer.code }}</div>
-      <div class="layer-phase">{{ layer.phase or 'n/a' }}</div>
-      <div class="layer-meta">conf {{ layer.confidence if layer.confidence is not none else 'n/a' }}</div>
-      <div class="layer-stale">{{ layer.staleness_label }}</div>
-    </div>
+    <article class="layer-cell tone-{{ layer.tone }}">
+      <div class="layer-name">{{ layer.display_name }}</div>
+      <div class="layer-phase">{{ (layer.phase or 'n/a') | replace('_', ' ') }}</div>
+      <p class="layer-summary">{{ layer.summary }}</p>
+      <div class="layer-footer">
+        <span class="layer-meta">Confidence {{ '%.0f'|format(layer.confidence * 100) if layer.confidence is not none else 'n/a' }}%</span>
+        <span class="layer-stale">{{ layer.staleness_label }}</span>
+      </div>
+    </article>
     {% endfor %}
   </div>
 </section>

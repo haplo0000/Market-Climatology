@@ -26,6 +26,13 @@ from ui.schemas.dashboard import (
     RarityView,
     TimelineView,
 )
+from ui.services.presentation import (
+    LAYER_DISPLAY_NAMES,
+    format_narrative_brief,
+    layer_summary,
+    phase_tone,
+    story_heading,
+)
 from ui.services.prompts import build_prompts
 from ui.services.snapshot import (
     LAYER_ORDER,
@@ -91,11 +98,14 @@ def _layers_from_snapshot(snapshot: dict[str, Any]) -> list[LayerView]:
         layers.append(
             LayerView(
                 code=code,
+                display_name=LAYER_DISPLAY_NAMES.get(code, code),
                 phase=layer.get("phase"),
                 confidence=layer.get("confidence"),
                 staleness_band=band,
                 staleness_label=label,
                 active=bool(layer.get("active", True)),
+                tone=phase_tone(layer.get("phase")),
+                summary=layer_summary(code, layer.get("phase")),
             )
         )
     return layers
@@ -173,6 +183,8 @@ def build_dashboard(snapshot_date: str | None = None) -> DashboardViewModel:
             prev_trading_date=_prev_trading_date(conn, query.snapshot_date),
         )
 
+        narrative_raw = compose_narrative(bundle)
+
         return DashboardViewModel(
             snapshot_date=query.snapshot_date,
             snapshot_id=str(snapshot.get("snapshot_id", "")),
@@ -183,7 +195,9 @@ def build_dashboard(snapshot_date: str | None = None) -> DashboardViewModel:
             max_date=max_date or latest_date,
             layers=_layers_from_snapshot(snapshot),
             l5=_l5_from_snapshot(snapshot),
-            narrative_text=compose_narrative(bundle),
+            narrative_text=narrative_raw,
+            story_heading=story_heading(query.snapshot_date, latest_date),
+            narrative_brief=format_narrative_brief(narrative_raw),
             rarity=RarityView(
                 count=comp.count,
                 corpus_total=rarity_report.corpus_total,

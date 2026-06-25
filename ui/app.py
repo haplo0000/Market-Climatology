@@ -9,7 +9,7 @@ from ui.config import static_dir
 from ui.routes import api, dashboard
 
 app = FastAPI(
-    title="UMSM Market-State Dashboard",
+    title="Daily Market Brief",
     description="Market-state intelligence only. Not a forecast. Not trading advice.",
     version="1.0.0",
 )

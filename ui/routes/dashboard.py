@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from ui.config import templates_dir
+from ui.services import presentation as pres
 from ui.services.dashboard import (
     DashboardEmptyError,
     DashboardNotFoundError,
@@ -15,6 +16,9 @@ from ui.services.dashboard import (
 
 router = APIRouter()
 templates = Jinja2Templates(directory=str(templates_dir()))
+templates.env.globals["dissent_label"] = pres.dissent_label
+templates.env.globals["coherence_percent"] = pres.coherence_percent
+templates.env.globals["phase_tone"] = pres.phase_tone
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -26,7 +30,7 @@ async def dashboard_latest(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "dashboard.html",
-        {"vm": vm, "title": f"UMSM — {vm.snapshot_date}"},
+        {"vm": vm, "title": f"Daily Market Brief — {vm.snapshot_date}"},
     )
 
 
@@ -50,7 +54,7 @@ async def dashboard_date(request: Request, snapshot_date: str) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "dashboard.html",
-        {"vm": vm, "title": f"UMSM — {vm.snapshot_date}"},
+        {"vm": vm, "title": f"Daily Market Brief — {vm.snapshot_date}"},
     )
 
 

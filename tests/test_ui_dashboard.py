@@ -29,10 +29,22 @@ def _minimal_vm(**overrides) -> DashboardViewModel:
         min_date="1986-01-02",
         max_date="2026-06-24",
         layers=[
-            LayerView("L1", "expansion", 0.8, "fresh", "fresh", True),
+            LayerView(
+                "L1",
+                "L1 Credit",
+                "expansion",
+                0.8,
+                "fresh",
+                "fresh",
+                True,
+                "positive",
+                "Credit expansion.",
+            ),
         ],
         l5=L5View("fragmented", 0.45, "moderate", ["L3-L6"], 1),
         narrative_text="A. State Summary\nTest narrative.",
+        story_heading="Today's Market Story",
+        narrative_brief="A. State Summary\nTest narrative.",
         rarity=RarityView(12, 10000, 0.12, "Uncommon", 88.0),
         timeline=TimelineView("2008-09-15", "2026-06-24", "2008-2010", "clustered", "stable", 120),
         analogs=[],
@@ -58,8 +70,13 @@ def test_dashboard_latest_html(mock_build, client: TestClient) -> None:
     response = client.get("/")
     assert response.status_code == 200
     body = response.text
-    assert "UMSM Market-State Dashboard" in body
-    assert "Market-state intelligence only" in body
+    assert "Daily Market Brief" in body
+    assert "Generated from UMSM" in body
+    assert "Market Story" in body
+    assert "hero-title" in body
+    assert "System Coherence" in body
+    assert "Things worth investigating today" in body
+    assert "No forecasts" in body
     assert "Historical context only. Not a forecast. Not trading advice." in body
     assert "no alpha claims" in body
 
