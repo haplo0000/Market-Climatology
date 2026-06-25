@@ -24,6 +24,65 @@ python -m umsm report health        # platform integrity
 
 ---
 
+## Web dashboard (v1.0)
+
+Read-only FastAPI + Jinja2 UI over the existing SQLite corpus. No authentication in v1.
+
+### Install and run locally
+
+```powershell
+pip install -r requirements-umsm.txt -r requirements-ui.txt
+uvicorn ui.app:app --reload
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the latest snapshot dashboard.
+
+| URL | Purpose |
+|-----|---------|
+| `/` | Latest snapshot (HTML) |
+| `/date/YYYY-MM-DD` | Historical snapshot (HTML) |
+| `/api/v1/dashboard/latest` | JSON view model for latest |
+| `/api/v1/dashboard/YYYY-MM-DD` | JSON view model for a date |
+| `/health` | Liveness + latest corpus date |
+
+Override the database path (Docker or alternate copy):
+
+```powershell
+$env:UMSM_DB_PATH = "C:\path\to\umsm.sqlite"
+uvicorn ui.app:app --reload
+```
+
+Non-trading dates return **404** with a link to the nearest trading day in the corpus.
+
+### Docker
+
+```powershell
+docker build -f Dockerfile.ui -t umsm-ui .
+docker run --rm -p 8000:8000 -v "${PWD}/data/umsm.sqlite:/data/umsm.sqlite:ro" umsm-ui
+```
+
+Or with compose:
+
+```powershell
+docker compose -f docker-compose.ui.yml up --build
+```
+
+### What the UI shows
+
+1. **Trust banner** — staleness / episode / analog-age cautions (when triggered)
+2. **Six-layer panel** — phases and staleness bands
+3. **L5 coherence / dissent**
+4. **Atlas narrative** — rule-based A4 text (hero panel)
+5. **Rarity & timeline** — frequency, streaks, decade pattern
+6. **Episode overlap** — pre-registered E1–E8 windows
+7. **Historical analogs** — top structural matches with links
+8. **Investigation prompts** — deep links within the dashboard
+9. **Footer** — mission-lock disclaimer on every page
+
+**Not included:** forecasts, trading signals, alpha claims, or write access to the database.
+
+---
+
 ## Commands
 
 ### Snapshots

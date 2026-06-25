@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  {% include "partials/trust_banner.html" %}
+
+  <header class="header">
+    <div class="header-top">
+      <h1>UMSM Market-State Dashboard</h1>
+      <p class="mission">Market-state intelligence only — no forecasts, trading, or alpha claims.</p>
+    </div>
+    <form class="date-form" method="get" action="/date/{{ vm.snapshot_date }}" onsubmit="return navigateDate(event)">
+      <label for="snapshot_date">Snapshot date</label>
+      <input type="date" id="snapshot_date" name="snapshot_date"
+             value="{{ vm.snapshot_date }}"
+             min="{{ vm.min_date }}" max="{{ vm.max_date }}">
+      <button type="submit">Go</button>
+      <a class="btn-link" href="/">Latest ({{ vm.latest_available_date }})</a>
+    </form>
+    <div class="header-meta">
+      <span><strong>Date:</strong> {{ vm.snapshot_date }}</span>
+      <span><strong>Regime:</strong> {{ vm.regime | replace('_', ' ') }}</span>
+      {% if vm.regime_confidence is not none %}
+      <span><strong>Reg. conf:</strong> {{ '%.2f'|format(vm.regime_confidence) }}</span>
+      {% endif %}
+      <span class="muted">ID {{ vm.snapshot_id[:8] }}…</span>
+    </div>
+  </header>
+
+  <div class="grid-two">
+  {% include "partials/layer_panel.html" %}
+  {% include "partials/l5_panel.html" %}
+  </div>
+
+  {% include "partials/narrative.html" %}
+
+  <div class="grid-two">
+  {% include "partials/rarity_timeline.html" %}
+  {% include "partials/episodes.html" %}
+  </div>
+
+  {% include "partials/analogs.html" %}
+  {% include "partials/prompts.html" %}
+  {% include "partials/footer.html" %}
+</div>
+<script src="/static/app.js"></script>
+{% endblock %}

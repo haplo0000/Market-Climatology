@@ -1,0 +1,23 @@
+<section class="card" id="episodes">
+  <h2>Episode overlap</h2>
+  <p><strong>Verdict:</strong> {{ vm.episode_verdict }}</p>
+  {% if vm.episodes %}
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Days</th><th>Overlap</th></tr>
+    </thead>
+    <tbody>
+      {% for ep in vm.episodes %}
+      <tr>
+        <td>{{ ep.episode_id }}</td>
+        <td>{{ ep.name }}</td>
+        <td>{{ ep.days_in_window }}</td>
+        <td>{{ '%.0f'|format(ep.overlap_pct) }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No pre-registered episode window overlap for this composite cell.</p>
+  {% endif %}
+</section>

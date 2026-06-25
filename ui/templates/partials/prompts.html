@@ -1,0 +1,11 @@
+<section class="card" id="prompts">
+  <h2>Investigation prompts</h2>
+  <ul class="prompt-list">
+    {% for prompt in vm.prompts %}
+    <li>
+      <a href="{{ prompt.href }}">{{ prompt.label }}</a>
+      <span class="muted">— {{ prompt.reason }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

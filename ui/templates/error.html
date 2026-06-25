@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page error-page">
+  <h1>Snapshot not found</h1>
+  <p>No snapshot for <strong>{{ requested }}</strong> (non-trading day or outside corpus).</p>
+  {% if suggestion %}
+  <p>Nearest trading day: <a href="/date/{{ suggestion }}">{{ suggestion }}</a></p>
+  {% endif %}
+  <p><a href="/">Return to latest dashboard</a></p>
+  <footer class="footer">Historical context only. Not a forecast. Not trading advice.</footer>
+</div>
+{% endblock %}

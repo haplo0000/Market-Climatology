@@ -1,0 +1,16 @@
+<section class="card" id="timeline">
+  <h2>Rarity &amp; timeline</h2>
+  <dl class="kv">
+    <dt>Frequency</dt>
+    <dd>{{ vm.rarity.count }} / {{ vm.rarity.corpus_total }} days ({{ '%.3f'|format(vm.rarity.frequency_pct) }}%)</dd>
+    <dt>Rarity class</dt><dd>{{ vm.rarity.classification }}</dd>
+    <dt>Percentile</dt><dd>{{ '%.2f'|format(vm.rarity.percentile) }}</dd>
+    <dt>First occurrence</dt><dd>{{ vm.timeline.first_occurrence or 'n/a' }}</dd>
+    <dt>Last occurrence</dt><dd>{{ vm.timeline.last_occurrence or 'n/a' }}</dd>
+    <dt>Peak period</dt><dd>{{ vm.timeline.peak_period }}</dd>
+    <dt>Timeline class</dt><dd>{{ vm.timeline.decade_pattern }}</dd>
+    <dt>Rarity drift</dt><dd>{{ vm.timeline.rarity_drift }}</dd>
+    <dt>Longest absence</dt>
+    <dd>{% if vm.timeline.longest_absence is not none %}{{ vm.timeline.longest_absence }} trading days{% else %}n/a{% endif %}</dd>
+  </dl>
+</section>

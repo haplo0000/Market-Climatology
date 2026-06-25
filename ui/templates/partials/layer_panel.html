@@ -1,0 +1,13 @@
+<section class="card" id="layers">
+  <h2>Six-layer state</h2>
+  <div class="layer-grid">
+    {% for layer in vm.layers %}
+    <div class="layer-cell band-{{ layer.staleness_band }}">
+      <div class="layer-code">{{ layer.code }}</div>
+      <div class="layer-phase">{{ layer.phase or 'n/a' }}</div>
+      <div class="layer-meta">conf {{ layer.confidence if layer.confidence is not none else 'n/a' }}</div>
+      <div class="layer-stale">{{ layer.staleness_label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>

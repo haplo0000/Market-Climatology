@@ -1,0 +1,19 @@
+<section class="card" id="l5">
+  <h2>L5 coherence / dissent</h2>
+  <dl class="kv">
+    <dt>Phase</dt><dd>{{ vm.l5.phase or 'n/a' }}</dd>
+    <dt>Coherence</dt>
+    <dd>
+      {% if vm.l5.coherence is not none %}{{ '%.3f'|format(vm.l5.coherence) }}{% else %}n/a{% endif %}
+      ({{ vm.l5.coherence_bucket }})
+    </dd>
+    <dt>Dissent pairs</dt>
+    <dd>
+      {% if vm.l5.dissent_pairs %}
+        {{ vm.l5.dissent_pairs | join(', ') }}
+      {% else %}
+        none
+      {% endif %}
+    </dd>
+  </dl>
+</section>

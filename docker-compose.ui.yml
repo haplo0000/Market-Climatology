@@ -1,0 +1,12 @@
+# Optional compose for local UI (read-only DB mount)
+services:
+  umsm-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/umsm.sqlite:/data/umsm.sqlite:ro
+    environment:
+      UMSM_DB_PATH: /data/umsm.sqlite

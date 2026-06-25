@@ -1,0 +1,19 @@
+# UMSM v1.0 web UI — read-only dashboard
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements-umsm.txt requirements-ui.txt ./
+RUN pip install --no-cache-dir -r requirements-umsm.txt -r requirements-ui.txt
+
+COPY umsm/ umsm/
+COPY config/ config/
+COPY ui/ ui/
+
+ENV UMSM_DB_PATH=/data/umsm.sqlite
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+
+# Mount host DB read-only: docker run -v /path/to/data:/data:ro -p 8000:8000 umsm-ui
+CMD ["uvicorn", "ui.app:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,17 @@
+<section class="card" id="analogs">
+  <h2>Top historical analogs</h2>
+  {% if vm.analogs %}
+  <ol class="analog-list">
+    {% for analog in vm.analogs %}
+    <li>
+      <a href="/date/{{ analog.date }}">{{ analog.date }}</a>
+      <span class="tag">similarity {{ '%.2f'|format(analog.similarity) }}</span>
+      <p>{{ analog.one_liner }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="muted">{{ vm.analog_summary }}</p>
+  {% else %}
+  <p class="muted">No historical analogs outside the query date.</p>
+  {% endif %}
+</section>

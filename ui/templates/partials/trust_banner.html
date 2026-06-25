@@ -1,0 +1,10 @@
+{% if vm.trust.level != 'ok' and vm.trust.messages %}
+<div class="trust-banner trust-{{ vm.trust.level }}">
+  <strong>Trust notice ({{ vm.trust.level }})</strong>
+  <ul>
+    {% for message in vm.trust.messages %}
+    <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
